@@ -13,6 +13,7 @@
     "@fontsource/bodoni-moda": "^5",
     "@fontsource/caveat": "^5",
     "gsap": "^3",
+    "lenis": "^1.3.32",
     "lucide-react": "^1.96.0",
     "next": "^16",
     "react": "^19",

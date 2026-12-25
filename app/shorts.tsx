@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { shortSequence, filmSequence, visibleClips, timecode, pad } from './projects'
 import Timeline from './timeline'
 import { playHover } from './preview-audio'
-import { filmTransition } from './film-transition'
+import { filmTransition, jumpToTime } from './film-transition'
 import './shorts.css'
 import './films.css'
 
@@ -53,7 +53,6 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
   const head = useRef<HTMLDivElement>(null)
   const position = useRef(0)
   const active = useRef<Playback | null>(null)
-  const trigger = useRef<ScrollTrigger | null>(null)
   const [playback, setPlayback] = useState<Playback | null>(null)
   const suppressHover = useRef<number | null>(null)
   const [index, setIndex] = useState(0)
@@ -64,8 +63,8 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
   const visible = enabled && intersecting
   const [first, setFirst] = useState(0)
 
-  // Playback can move the playhead independently of the pinned section's scroll offset.
-  const playbackOrigin = useRef<number | null>(null)
+  // A stationary pointer must not restart a preview as cards move underneath it.
+  const hoverAfter = useRef(0)
 
   function toggleSound() {
     const current = active.current
@@ -132,10 +131,6 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       if (!player) return
       if (active.current?.slot === slot && active.current.mode === mode) return
       if (active.current?.slot !== slot) stop()
-      if (!reduced && playbackOrigin.current === null) {
-        trigger.current?.getTween()?.progress(1)
-        playbackOrigin.current = window.scrollY
-      }
       focusCard(slot, mode === 'card')
       active.current = { slot, mode }
       setPlayback(active.current)
@@ -149,7 +144,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         if (active.current === current) setMuted(true)
       })
     },
-    [stop, focusCard, muted, reduced, display, starts, setMuted, reels],
+    [stop, focusCard, muted, display, starts, setMuted, reels],
   )
 
   const scrub = useCallback(
@@ -243,19 +238,15 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
           })
         }
         const cursor = { time: 0 }
-        const tween = gsap.to(cursor, {
+        gsap.to(cursor, {
           time: duration,
           ease: 'none',
           onUpdate: () => {
-            if (playbackOrigin.current === null) scrub(cursor.time)
+            scrub(cursor.time)
           },
-          scrollTrigger: { trigger: area, start: 'top top', end: 'bottom bottom', scrub: 0.18 },
+          scrollTrigger: { trigger: area, start: 'top top', end: 'bottom bottom', scrub: true },
         })
-        trigger.current = tween.scrollTrigger ?? null
-        return () => {
-          releaseScroll?.()
-          trigger.current = null
-        }
+        return releaseScroll
       },
       section,
     )
@@ -281,18 +272,12 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
 
   const seek = useCallback(
     (value: number) => {
-      playbackOrigin.current = null
       const time = Math.max(0, Math.min(duration, value))
       const area = section.current!
       if (!reduced) {
         const top = window.scrollY + area.getBoundingClientRect().top
         const distance = area.offsetHeight - screen.current!.offsetHeight
-        window.scrollTo({
-          top: top + Math.ceil((time * distance) / duration - 1e-7),
-          behavior: 'instant',
-        })
-        ScrollTrigger.update()
-        trigger.current?.getTween()?.progress(1)
+        jumpToTime(top + Math.ceil((time * distance) / duration - 1e-7))
       }
       scrub(time)
     },
@@ -301,38 +286,20 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
 
   useLayoutEffect(() => {
     if (!visible || reduced) return
-    // Align the page once before native scrolling, using the last displayed frame
-    // even if the pointer has left the card. Subsequent deltas use normal GSAP scrub.
-    function resume() {
-      if (playbackOrigin.current !== null) seek(position.current)
+    function suspendHover() {
+      hoverAfter.current = performance.now() + 160
+      if (active.current) stop()
     }
     function wheel(event: WheelEvent) {
-      if (event.deltaY && !event.ctrlKey && !event.defaultPrevented) resume()
-    }
-    function key(event: KeyboardEvent) {
-      if (
-        !event.defaultPrevented &&
-        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' '].includes(event.key)
-      )
-        resume()
-    }
-    function scroll() {
-      const origin = playbackOrigin.current
-      if (origin === null || window.scrollY === origin) return
-      // Touch, scrollbar and already-applied trackpad deltas must be preserved.
-      const distance = section.current!.offsetHeight - screen.current!.offsetHeight
-      if (distance > 0) seek(position.current + ((window.scrollY - origin) * duration) / distance)
+      if (event.deltaY && !event.ctrlKey) suspendHover()
     }
     window.addEventListener('wheel', wheel, { capture: true, passive: true })
-    window.addEventListener('keydown', key)
-    window.addEventListener('scroll', scroll, { capture: true, passive: true })
+    window.addEventListener('scroll', suspendHover, { passive: true })
     return () => {
-      playbackOrigin.current = null
       window.removeEventListener('wheel', wheel, true)
-      window.removeEventListener('keydown', key)
-      window.removeEventListener('scroll', scroll, true)
+      window.removeEventListener('scroll', suspendHover)
     }
-  }, [visible, reduced, seek, duration])
+  }, [visible, reduced, stop])
 
   const navigationIndex = landscape ? first : index
   const select = useCallback(
@@ -420,6 +387,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                           visible &&
                           !reduced &&
                           !(active.current?.mode === 'pinned' && active.current.slot === slot) &&
+                          performance.now() >= hoverAfter.current &&
                           suppressHover.current !== slot &&
                           (e.movementX || e.movementY)
                         ) {

@@ -1,5 +1,16 @@
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+let smoothScroll: Lenis | undefined
+
+export function jumpToTime(top: number) {
+  // Clear any remaining wheel inertia before applying an explicit timeline seek.
+  window.scrollTo({ top, behavior: 'instant' })
+  smoothScroll?.reset()
+  ScrollTrigger.update()
+}
 
 // Match the native scroll displacement directly throughout the handoff.
 export function filmTransition(
@@ -150,6 +161,7 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
     lastInput = now
     const clamp = (value: number) => Math.min(end, Math.max(start, value))
     if (!frame) {
+      lenis.reset()
       position = target = clamp(y)
       delta -= position - y
       previous = now
@@ -161,10 +173,32 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
     if (Math.abs(window.scrollY - position) > 0.5) render()
   }
 
-  function wheel(event: WheelEvent) {
-    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey) return
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
-    travel(window.scrollY, event.deltaY * unit, event)
+  // One wheel owner. Only the paced filmstrip interval bypasses Lenis smoothing.
+  const lenis = new Lenis({
+    lerp: 0.12,
+    autoRaf: false,
+    virtualScroll({ event, deltaY }) {
+      if (event.defaultPrevented || document.documentElement.hasAttribute('data-intro-locked')) return false
+      if (event instanceof WheelEvent && !event.ctrlKey && !event.shiftKey && event.cancelable && deltaY) {
+        const pending = lenis.isScrolling === 'smooth' ? lenis.targetScroll - window.scrollY : 0
+        if (Math.sign(deltaY + pending) === Math.sign(deltaY)) {
+          travel(window.scrollY, deltaY + pending, event)
+        }
+        return !event.defaultPrevented
+      }
+      return true
+    },
+  })
+  smoothScroll = lenis
+  const tick = (seconds: number) => lenis.raf(seconds * 1000)
+  gsap.ticker.add(tick)
+  lenis.on('scroll', () => ScrollTrigger.update())
+
+  function navigate(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+      reset()
+      lenis.reset()
+    }
   }
 
   function scroll() {
@@ -183,12 +217,15 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
     travel(from, lastY - from)
   }
 
-  window.addEventListener('wheel', wheel, { passive: false })
+  window.addEventListener('click', navigate, true)
   window.addEventListener('scroll', scroll, { capture: true, passive: true })
   window.addEventListener('resize', reset)
   return () => {
     reset()
-    window.removeEventListener('wheel', wheel)
+    gsap.ticker.remove(tick)
+    smoothScroll = undefined
+    lenis.destroy()
+    window.removeEventListener('click', navigate, true)
     window.removeEventListener('scroll', scroll, true)
     window.removeEventListener('resize', reset)
   }
