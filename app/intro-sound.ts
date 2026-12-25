@@ -2,8 +2,11 @@ import { gsap } from 'gsap'
 import { audioLead } from './intro.json'
 
 const entryKey = 'hardik.portfolioEntered'
+let enteredThisVisit = false
 
 export function alreadyEntered() {
+  // Rotating back to landscape remounts Hero in the same document.
+  if (enteredThisVisit) return true
   const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
   try {
     // Opening a link starts a fresh visit, even if the opener copied sessionStorage.
@@ -43,6 +46,7 @@ export function prepareIntro(intro: gsap.core.Timeline, enter: HTMLButtonElement
   }
 
   async function start() {
+    enteredThisVisit = true
     enter.hidden = true
     try {
       sessionStorage.setItem(entryKey, 'true')

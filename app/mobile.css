@@ -1,5 +1,6 @@
 /* Keep the initial mobile notice off desktop screens during hydration. */
-@media (width > 760px) and (not ((pointer: coarse) and (hover: none))) {
+@media (min-width: 761px) and (pointer: fine) and (hover: hover),
+       (orientation: landscape) and (min-width: 860px) and (min-height: 540px) {
   .mobile { display: none !important; }
 }
 .mobile {
@@ -259,20 +260,11 @@
   transform-origin: bottom left;
   transform: rotate(-4deg);
 }
-.m-slate a, .m-slate button, .m-end, .m-end a {
+.m-end, .m-end a {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.m-slate a, .m-slate button {
-  width: 100%;
-  padding: 14px clamp(10px, 4vw, 20px);
-  min-height: 54px;
-}
-.m-slate a { font-weight: 700; font-size: 1.12rem; background: var(--gold); color: #221707; }
-.m-slate svg:last-child { margin-left: auto; flex: none; }
-.m-slate button { color: var(--gold); font-size: clamp(.78rem, 3.55vw, .98rem); text-align: left; }
-.m-slate [role=status] { position: absolute; inset: calc(100% + 8px) 0 auto; font-size: .88rem; }
 .m-end { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
 .m-end em { font-size: 1.65rem; }
 .m-end a { font-size: .9rem; min-height: 44px; }

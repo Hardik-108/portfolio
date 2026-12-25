@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { ArrowUp } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { mail, profile } from './profile'
+import ContactRows from './contact-rows'
 import './contact.css'
 
 function Slate() {
@@ -30,89 +30,6 @@ function Slate() {
       <circle cx="22" cy="29" r="5" fill="currentColor" />
       <circle cx="22" cy="71" r="5" fill="currentColor" />
     </svg>
-  )
-}
-
-function DiscordIcon() {
-  return (
-    <svg
-      viewBox="0 0 32 28"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-    >
-      <path d="M11 6 10 3Q6 4 4 6Q1 12 1 21Q4 24 10 25L12 22M21 6 22 3Q26 4 28 6Q31 12 31 21Q28 24 22 25L20 22M7 20Q16 25 25 20M7 7Q16 3 25 7" />
-      <g fill="currentColor" stroke="none">
-        <ellipse cx="11" cy="15" rx="2.5" ry="3" />
-        <ellipse cx="21" cy="15" rx="2.5" ry="3" />
-      </g>
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="1.7" fill="none">
-      <path d="M2 2H8L22 22H16ZM3 22L10 14M14 10L21 2" />
-    </svg>
-  )
-}
-
-function ContactLinks() {
-  const [status, setStatus] = useState('')
-  useEffect(() => {
-    if (!status) return
-    const timer = window.setTimeout(() => setStatus(''), 4000)
-    return () => clearTimeout(timer)
-  }, [status])
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setStatus('Email copied')
-    } catch {
-      setStatus(profile.email)
-    }
-  }
-  return (
-    <div className="contact-board">
-      <Slate />
-      <h3>Get in touch</h3>
-      <div className="contact-row email-row">
-        <a href={mail}>
-          <Mail aria-hidden="true" />
-          <span>Email me</span>
-          <ArrowUpRight aria-hidden="true" />
-        </a>
-        <button
-          onClick={copyEmail}
-          type="button"
-          title="Copy email address"
-          aria-label="Copy email address"
-        >
-          {status === 'Email copied' ? <Check /> : <Copy />}
-        </button>
-      </div>
-      {[
-        { label: 'Discord', href: profile.discord, Icon: DiscordIcon },
-        { label: 'X', href: profile.x, Icon: XIcon },
-      ].map(({ label, href, Icon }) => (
-        <div className="contact-row" key={label}>
-          <a
-            href={href || undefined}
-            aria-disabled={!href || undefined}
-            target={href ? '_blank' : undefined}
-            rel="noopener noreferrer"
-          >
-            <Icon />
-            <span>{label}</span>
-            {href ? <ArrowUpRight aria-hidden="true" /> : <small>Coming soon</small>}
-          </a>
-        </div>
-      ))}
-      <p role="status">{status}</p>
-    </div>
   )
 }
 
@@ -272,7 +189,11 @@ export default function Contact() {
           </h2>
           <p className="contact-prompt">Tell me what you’re working on.</p>
         </div>
-        <ContactLinks />
+        <div className="contact-board">
+          <Slate />
+          <h3>Get in touch</h3>
+          <ContactRows />
+        </div>
       </div>
       <footer>
         <span>Hardik</span>

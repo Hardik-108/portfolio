@@ -520,3 +520,26 @@
     transition: none !important;
   }
 }
+
+@media (pointer: coarse) {
+  .site-nav nav a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .reel-sound { width: 44px; }
+  /* Enlarge the hit areas without covering the edge of the video. */
+  .reel-arrow::before {
+    content: '';
+    position: absolute;
+    width: 44px;
+    height: 44px;
+  }
+  #work .previous { left: 22px; }
+  #work .next { left: calc(100% - 22px); }
+  .playhead::before {
+    width: 44px;
+    left: -12px;
+  }
+}

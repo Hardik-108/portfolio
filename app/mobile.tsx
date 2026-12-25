@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowUpRight, ArrowUp, Check, Copy, Mail, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
+import { ArrowUp, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
 import { pad, reels } from './projects'
-import { mail, profile } from './profile'
+import { profile } from './profile'
+import ContactRows from './contact-rows'
 import portrait from './portrait.webp'
 import './mobile.css'
 
@@ -88,29 +89,14 @@ function Gallery() {
 }
 
 function MobileContact() {
-  const [copied, setCopied] = useState(false)
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setCopied(true)
-    } catch {
-      window.prompt('Copy email address', profile.email)
-    }
-  }
   return (
     <section id="mobile-contact" aria-labelledby="m-contact-heading">
       <div className="m-scene">Contact me <span /> ✦</div>
       <h2 id="m-contact-heading">Let’s work<br /><em>together.</em></h2>
       <p>Tell me about your project, your timeline and what you’d like to create.</p>
       <div className="m-slate">
-        <a href={mail}><Mail size={21} /> Email me <ArrowUpRight size={22} /></a>
-        <button onClick={copy} aria-label="Copy email address">
-          <span>{profile.email}</span>{copied ? <Check size={18} /> : <Copy size={18} />}
-        </button>
-        <span role="status">{copied && 'Email copied'}</span>
+        <ContactRows />
       </div>
-      {Object.entries({ Discord: profile.discord, X: profile.x }).map(([label, url]) =>
-        url && <a key={label} href={url}>{label}</a>)}
       <div className="m-end">
         <em>Hardik</em>
         <a href="#mobile-top">Back to top <ArrowUp size={16} /></a>
@@ -137,8 +123,9 @@ export default function Mobile() {
       <div>
         <div className="m-scene">Hardik <span /> Portfolio</div>
         <Monitor size={40} strokeWidth={1.2} aria-hidden="true" />
-        <h1>Best viewed<br />on <em>desktop.</em></h1>
-        <p>For the full portfolio, please visit on a laptop or desktop computer. This mobile preview includes a short introduction, selected reels and my contact details.</p>
+        <h1>Important <em>Notice</em></h1>
+        <p>This website wasn’t designed for a mobile interface. For the full experience, use a laptop, desktop PC or a large tablet in landscape.</p>
+        <p className="mt-4">You can still learn about me, watch selected reels and get in touch here.</p>
         <button onClick={enter}><Play size={16} fill="currentColor" /> Continue on mobile</button>
       </div>
     </main>
@@ -158,7 +145,7 @@ export default function Mobile() {
       <Gallery />
       <aside>
         <Monitor size={24} aria-hidden="true" />
-        <p>To see my full portfolio, including long-form videos, open this site on a laptop or desktop PC.</p>
+        <p>To see my full portfolio, including long-form videos, use a laptop, desktop PC or a large tablet in landscape.</p>
       </aside>
       <section id="mobile-about" aria-labelledby="m-about-heading">
         <div className="m-scene">About me <span /> ✦</div>

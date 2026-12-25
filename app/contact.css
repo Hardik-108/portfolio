@@ -143,81 +143,6 @@
   font-weight: 720;
   color: var(--gold);
 }
-.contact-row {
-  position: relative;
-}
-.contact-row + .contact-row {
-  border-top: 1px solid #f5dfa982;
-}
-.contact-row a {
-  display: flex;
-  align-items: center;
-  height: 5.5cqw;
-  gap: 2.35cqw;
-  padding-inline: 2.4cqw 1.8cqw;
-  font-size: 2.1cqw;
-  font-weight: 500;
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.contact-row span {
-  flex: 1;
-}
-.contact-row svg {
-  width: 3cqw;
-  height: 3cqw;
-  stroke-width: 1.5;
-}
-.contact-row small {
-  font-size: 1cqw;
-  letter-spacing: 0.06em;
-}
-.contact-row a[aria-disabled] {
-  opacity: 0.66;
-}
-.email-row,
-.contact-row a[href]:is(:hover, :focus-visible) {
-  background: var(--gold);
-  color: #110e09;
-}
-.email-row a[href]:is(:hover, :focus-visible),
-.email-row:hover {
-  background: #ffebb4;
-}
-.contact-row svg:last-child {
-  transition: translate 0.25s;
-}
-.contact-row a[href]:is(:hover, :focus-visible) svg:last-child {
-  translate: 0.25cqw -0.25cqw;
-}
-.email-row button {
-  position: absolute;
-  right: 6cqw;
-  top: 50%;
-  translate: 0 -50%;
-  display: grid;
-  place-items: center;
-  width: 3.4cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.email-row button:hover {
-  background: #37270f22;
-}
-.email-row button svg {
-  width: 1.45cqw;
-  height: 1.45cqw;
-}
-.contact-board [role='status'] {
-  position: absolute;
-  top: 105%;
-  right: 0;
-  color: var(--gold);
-  font-size: max(14px, 1.3cqw);
-  user-select: all;
-}
 #contact footer {
   position: absolute;
   inset: auto 5% 6% 5.4%;
@@ -298,27 +223,6 @@
     font-size: 3.3cqw;
     height: 12cqw;
     padding-left: 4cqw;
-  }
-  .contact-row a {
-    font-size: 5cqw;
-    height: max(48px, 13cqw);
-    padding: 0 4cqw;
-    gap: 4cqw;
-  }
-  .contact-row svg {
-    width: 7cqw;
-    height: 7cqw;
-  }
-  .contact-row small {
-    font-size: 2.6cqw;
-  }
-  .email-row button {
-    width: 10cqw;
-    right: 15cqw;
-  }
-  .email-row button svg {
-    width: 4.5cqw;
-    height: 4.5cqw;
   }
   #contact footer {
     inset: auto 8% 5%;

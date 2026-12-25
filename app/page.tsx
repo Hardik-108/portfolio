@@ -5,15 +5,20 @@ import { useSyncExternalStore } from 'react'
 import Mobile from './mobile'
 
 const Desktop = dynamic(() => import('./desktop'))
-const query = '(max-width: 760px), (pointer: coarse) and (hover: none)'
+// Keep the existing mouse layout. Touch devices need enough room for the
+// hero's 1.63cqw copy and the timeline below four reels. Mirror in mobile.css.
+const desktopQuery = [
+  '(min-width: 761px) and (pointer: fine) and (hover: hover)',
+  '(orientation: landscape) and (min-width: 860px) and (min-height: 540px)',
+].join(', ')
 
 function subscribe(update: () => void) {
-  const media = window.matchMedia(query)
+  const media = window.matchMedia(desktopQuery)
   media.addEventListener('change', update)
   return () => media.removeEventListener('change', update)
 }
 
 export default function Home() {
-  const mobile = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => true)
-  return mobile ? <Mobile /> : <Desktop />
+  const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(desktopQuery).matches, () => false)
+  return desktop ? <Desktop /> : <Mobile />
 }

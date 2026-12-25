@@ -1,7 +1,7 @@
 export const profile = {
   email: 'hardikraghuvanshi08@gmail.com',
-  discord: '',
-  x: '',
+  discord: '@hardythedaddy',
+  x: '@hardythedaddy',
   yearsEditing: 2,
   projectsDelivered: 20,
   clientsServed: 10,
