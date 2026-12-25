@@ -220,17 +220,25 @@ export default function Contact() {
             },
             0.16,
           )
-          .fromTo(
-            '.slate-arm',
-            { rotation: 0 },
-            { rotation: -16, duration: 0.44, ease: 'power2.out' },
-            0.24,
-          )
+          .from('.contact-row', { opacity: 0, y: 12, stagger: 0.12, duration: 0.38 }, 0.86)
+
+        // Start and finish at the open rest angle so each repeat joins smoothly.
+        gsap
+          .timeline({
+            repeat: -1,
+            repeatDelay: 1.2,
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top 85%',
+              end: 'bottom top',
+              toggleActions: 'play pause resume reset',
+            },
+          })
+          .to('.slate-arm', { rotation: -16, duration: 0.44, ease: 'power2.out' }, 0.24)
           .to('.slate-arm', { rotation: 0, duration: 0.17, ease: 'power3.in' }, 0.68)
           .to('.slate-arm', { rotation: -3, duration: 0.09 }, 0.85)
           .to('.slate-arm', { rotation: 0, duration: 0.12, ease: 'power2.in' }, 0.94)
           .to('.slate-arm', { rotation: -11, duration: 0.52, ease: 'power2.inOut' }, 1.12)
-          .from('.contact-row', { opacity: 0, y: 12, stagger: 0.12, duration: 0.38 }, 0.86)
         return () => star.setAttribute('transform', 'translate(701 54)')
       },
       root,

@@ -17,19 +17,15 @@
   container-type: inline-size;
   aspect-ratio: 1182 / 665;
 }
-.about-intro,
-.about-why .about-sheet > * {
-  margin-inline: 7.7%;
-}
 .about-intro {
-  padding-top: 4.65cqw;
-  width: 48%;
-  font-size: 1.96cqw;
-  line-height: 1.34;
+  padding-top: 1.8cqw;
+  width: 55%;
+  font-size: 2.28cqw;
+  line-height: 1.28;
   letter-spacing: -0.003em;
 }
 .about-label {
-  font-size: 1.8cqw;
+  font-size: 2.1cqw;
   font-weight: 750;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -46,7 +42,7 @@
 #about h2,
 #about h3 {
   font-weight: 760;
-  font-size: 6.55cqw;
+  font-size: 7.55cqw;
   line-height: 1.06;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -85,21 +81,21 @@
   filter: drop-shadow(0 0 5px #ffc35866);
 }
 #about h3 {
-  padding-top: 5.15cqw;
-  font-size: 7.15cqw;
+  padding-top: 3.25cqw;
+  font-size: 8.65cqw;
 }
 .consulting {
   display: grid;
   grid-template-columns: 46% 47%;
   justify-content: space-between;
   margin-top: 2.15cqw;
-  font-size: 1.98cqw;
-  line-height: 1.34;
+  font-size: 2.3cqw;
+  line-height: 1.28;
   letter-spacing: -0.003em;
 }
 .about-choice {
   margin-top: 2.5cqw;
-  font-size: 3.65cqw;
+  font-size: 4.25cqw;
   line-height: 1.15;
   letter-spacing: -0.024em;
 }
@@ -113,7 +109,7 @@
   align-items: center;
   justify-content: space-between;
   margin-top: 4.5cqw;
-  font-size: 1.94cqw;
+  font-size: 2.26cqw;
   letter-spacing: -0.02em;
 }
 .about-metric {
@@ -135,17 +131,17 @@
   clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
 }
 .about-metric:nth-child(2)::before {
-  right: calc(100% + 3.2cqw);
+  right: calc(100% + 4cqw);
 }
 .about-metric:nth-child(2)::after {
-  left: calc(100% + 3.2cqw);
+  left: calc(100% + 4cqw);
 }
 .metric-roll {
   display: flex;
   height: 1em;
   overflow: hidden;
   color: var(--gold);
-  font-size: 3.55cqw;
+  font-size: 4.15cqw;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: proportional-nums;
@@ -161,6 +157,22 @@
   flex: none;
   height: 1em;
 }
+@media (min-width: 761px) and (max-width: 1058px) {
+  .about-intro,
+  .about-why .about-sheet > * {
+    margin-inline: 4%;
+  }
+  .about-intro {
+    width: 51%;
+    font-size: 2.12cqw;
+  }
+  #about h2 {
+    font-size: 7cqw;
+  }
+  .about-metrics {
+    font-size: 2cqw;
+  }
+}
 @media (max-width: 760px) {
   .about-page {
     min-height: auto;
@@ -170,13 +182,17 @@
     aspect-ratio: auto;
     width: 100%;
   }
+  .about-intro,
+  .about-why .about-sheet > * {
+    margin-inline: 7.7%;
+  }
   .about-intro {
     padding: 0;
     width: auto;
-    font-size: clamp(16px, 4vw, 20px);
+    font-size: clamp(17px, 4.45vw, 22px);
   }
   .about-label {
-    font-size: 15px;
+    font-size: 16px;
   }
   .about-label::after {
     height: 2px;
@@ -185,7 +201,7 @@
   }
   #about h2,
   #about h3 {
-    font-size: 8.3cqw;
+    font-size: 9.4cqw;
   }
   .about-intro p:not(.about-label),
   .consulting,
@@ -209,19 +225,19 @@
   .consulting {
     grid-template-columns: 1fr;
     gap: 4vw;
-    font-size: clamp(16px, 4vw, 20px);
+    font-size: clamp(17px, 4.45vw, 22px);
   }
   .about-choice {
-    font-size: 5.55cqw;
+    font-size: 6.15cqw;
   }
   .about-metrics {
     flex-direction: column;
     align-items: start;
     gap: 12px;
-    font-size: 16px;
+    font-size: 18px;
   }
   .metric-roll {
-    font-size: 30px;
+    font-size: 34px;
     width: 2.4em;
   }
   .about-metric:nth-child(2)::before,

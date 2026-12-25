@@ -104,15 +104,32 @@
   letter-spacing: 0.045em;
 }
 .site-nav nav a {
-  border-bottom: 2px solid transparent;
-  padding: 0.55em 0;
+  position: relative;
+  padding: 0.55em 0 calc(0.55em + 2px);
+}
+.site-nav nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #f6d99d;
+  transform-origin: left;
+  transform: scaleX(var(--underline, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav nav a {
+    transition: color 0.25s ease;
+  }
+  .site-nav nav a::after {
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 .site-nav[data-work] a[href="#work"],
 .site-nav[data-about] a[href="#about"],
 .site-nav[data-contact] a[href="#contact"],
-.site-nav nav a:hover {
+.site-nav nav a:is(:hover, :focus-visible) {
   color: #f6d99d;
-  border-color: currentColor;
+  --underline: 1;
 }
 .site-nav span {
   opacity: 0.65;
@@ -123,8 +140,11 @@
   --heading-height: clamp(24px, 5.5cqh, 72px);
 }
 .scene-heading {
+  /* Align both scene bars with the outer edges of the four shorts. */
+  --deck-height: calc(78cqh - max(7cqh, 38px) - var(--heading-height));
+  --card-width: min(22.25cqw, var(--deck-height) * 9 / 16);
   position: absolute;
-  inset: 0 2.5% auto;
+  inset: 0 calc(2.5% + (95% / 4 - var(--card-width)) / 2) auto;
   height: var(--heading-height);
   display: flex;
   align-items: center;
