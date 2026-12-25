@@ -5,9 +5,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 let smoothScroll: Lenis | undefined
 
+let timelineY: number | undefined
+
+// A preview moves the document inside the sticky gallery. Its own scroll
+// events must not pause playback, hide navigation or trigger the handoff.
+export function isTimelineScroll() {
+  return timelineY === window.scrollY
+}
+
 export function jumpToTime(top: number) {
   // Clear any remaining wheel inertia before applying an explicit timeline seek.
   window.scrollTo({ top, behavior: 'instant' })
+  timelineY = window.scrollY
   smoothScroll?.reset()
   ScrollTrigger.update()
 }
@@ -159,16 +168,15 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
 
     event?.preventDefault()
     lastInput = now
-    const clamp = (value: number) => Math.min(end, Math.max(start, value))
+    // A gesture selects the destination, even if the wheel only moves one pixel.
+    // Reversing changes the endpoint without restarting the animation.
+    target = delta > 0 ? end : start
     if (!frame) {
       lenis.reset()
-      position = target = clamp(y)
-      delta -= position - y
+      position = Math.min(end, Math.max(start, y))
       previous = now
       frame = requestAnimationFrame(advance)
     }
-    if ((target - position) * delta < 0) target = position
-    target = clamp(target + delta)
     // Restore the last animated frame before the browser paints a native jump.
     if (Math.abs(window.scrollY - position) > 0.5) render()
   }
@@ -204,6 +212,8 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   function scroll() {
     const from = lastY
     lastY = window.scrollY
+    if (isTimelineScroll()) return
+    timelineY = undefined
     if (from === lastY) return
     // Explicit navigation must bypass the gallery's scroll pacing.
     const destination = document.getElementById(location.hash.slice(1))
@@ -223,6 +233,7 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   return () => {
     reset()
     gsap.ticker.remove(tick)
+    timelineY = undefined
     smoothScroll = undefined
     lenis.destroy()
     window.removeEventListener('click', navigate, true)

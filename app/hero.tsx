@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import cue from './intro.json'
 import { alreadyEntered, prepareIntro } from './intro-sound'
 import { profile } from './profile'
+import Entry from './entry'
 import portrait from './portrait.webp'
 
 function Portrait() {
@@ -178,15 +179,7 @@ export default function Hero() {
 
   return (
     <section ref={root} id="top" className="hero relative grid min-h-svh place-items-center overflow-hidden" aria-label="Portfolio">
-      <button hidden ref={enterButton} className="enter" type="button">
-        <span className="signature" aria-hidden="true">Hardik</span>
-        <span className="enter-label">
-          <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
-            <path fill="currentColor" d="M1 1 13 8 1 15Z" />
-          </svg>
-          Enter Portfolio
-        </span>
-      </button>
+      <Entry button={enterButton} />
       <div className="stage relative">
         <Wordmark />
         <p className="roles absolute grid grid-cols-[1fr_auto_1fr]">

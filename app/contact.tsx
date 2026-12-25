@@ -4,18 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { profile } from './profile'
+import { mail, profile } from './profile'
 import './contact.css'
-
-const subject = 'Project Enquiry — Video Editing & Content Consulting'
-const body = 'Hi Hardik,\r\n\r\nProject details:\r\n\r\nBudget:\r\nDeadline:\r\nReference links:\r\n'
-const mail =
-  'mailto:' +
-  profile.email +
-  '?subject=' +
-  encodeURIComponent(subject) +
-  '&body=' +
-  encodeURIComponent(body)
 
 function Slate() {
   return (

@@ -1,0 +1,96 @@
+.portfolio-cursor {
+  display: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  pointer-events: none;
+  color: #ffe5af;
+  will-change: transform;
+}
+
+html[data-cursor], html[data-cursor] body, html[data-cursor] main *,
+html[data-cursor] .playhead::before, html[data-cursor] .playhead::after {
+  cursor: none !important;
+}
+html[data-cursor] .portfolio-cursor {
+  display: block;
+}
+
+.portfolio-cursor svg {
+  overflow: visible;
+  margin: -24px;
+  filter: drop-shadow(0 1px 1px #130b02) drop-shadow(0 0 2px #170f05a6);
+  transition: transform 160ms ease-out;
+}
+.portfolio-cursor :is(.orbit, .finder, .arrows),
+.portfolio-cursor[data-mode="action"] .spark {
+  translate: var(--trail, 0 0);
+}
+.portfolio-cursor .exposure {
+  stroke-dasharray: 19 4.562;
+  stroke-width: .85;
+}
+.portfolio-cursor[data-pressed] svg {
+  transform: scale(.76);
+  transition-duration: 75ms;
+}
+
+.portfolio-cursor svg > * {
+  opacity: 0;
+  transform: scale(.6);
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1), opacity 120ms ease;
+}
+.portfolio-cursor[data-mode="idle"] .orbit {
+  opacity: .72;
+  transform: scale(1);
+}
+.portfolio-cursor[data-mode="action"] .orbit {
+  opacity: 1;
+  transform: scale(1.36);
+  fill: #ffdd991a;
+}
+.portfolio-cursor[data-mode="action"] .spark {
+  opacity: 1;
+  transform: translate(14px, -14px) rotate(90deg);
+}
+.portfolio-cursor[data-mode="action"] .point,
+.portfolio-cursor[data-mode="idle"] .spark,
+.portfolio-cursor[data-mode="frame"] :is(.finder, .point),
+.portfolio-cursor[data-mode="seek"] .needle,
+.portfolio-cursor[data-mode="scrub"] :is(.needle, .arrows) {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-cursor svg, .portfolio-cursor svg > * {
+    transition: none;
+  }
+}
+
+.cursor-glitter {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-glitter i {
+  position: absolute;
+  inset: -5px auto auto -5px;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  background: #fff2cb;
+  filter: drop-shadow(0 0 2px #ffc25e);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -7 14 14'%3E%3Cpath d='M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cursor-glitter i:nth-child(3n) {
+  background: #ffce73;
+  mask: radial-gradient(circle, black 20%, transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glitter { display: none; }
+}

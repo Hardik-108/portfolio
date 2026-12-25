@@ -1,6 +1,13 @@
 @import "tailwindcss" source(none);
 @source "./*.tsx";
 
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   background: #090909;
   color: #ffe7b5;
@@ -146,51 +153,6 @@ html[data-intro-locked] {
 }
 html[data-intro-locked] :is(#work, #films, #about, #contact) {
   visibility: hidden;
-}
-.enter:not([hidden]) ~ .stage { visibility: hidden !important; }
-.enter {
-  position: absolute;
-  z-index: 1;
-  cursor: pointer;
-  border-radius: 100px;
-}
-.signature {
-  position: absolute;
-  bottom: calc(100% + 32px);
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  text-transform: uppercase;
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: .36em;
-  padding-left: .36em;
-  pointer-events: none;
-}
-.signature::before, .signature::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #e9be7a);
-}
-.signature::after { transform: rotate(180deg); }
-.enter-label {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 17px 34px;
-  font-size: 18px;
-  font-weight: 600;
-  border-radius: inherit;
-  color: #291908;
-  background: linear-gradient(115deg, #ffe8b9, #ebbe7e);
-  box-shadow: 0 0 58px #ffb04926;
-  transition: box-shadow .25s, transform .25s;
-}
-.enter:hover .enter-label, .enter:focus-visible .enter-label {
-  transform: translateY(-2px);
-  box-shadow: 0 0 66px #ffb04950;
 }
 .hero button:focus-visible { outline: 2px solid #ffe8b9; outline-offset: 6px; }
 

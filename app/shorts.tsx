@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { shortSequence, filmSequence, visibleClips, timecode, pad } from './projects'
 import Timeline from './timeline'
 import { playHover } from './preview-audio'
-import { filmTransition, jumpToTime } from './film-transition'
+import { filmTransition, isTimelineScroll, jumpToTime } from './film-transition'
 import './shorts.css'
 import './films.css'
 
@@ -65,6 +65,18 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
 
   // A stationary pointer must not restart a preview as cards move underneath it.
   const hoverAfter = useRef(0)
+  const parkedPointer = useRef<{ x: number; y: number } | null>(null)
+  const scrollRange = useRef<ScrollTrigger | null>(null)
+
+  const syncPreview = useCallback(() => {
+    const range = scrollRange.current
+    if (!range) return
+    const { start, end } = range
+    // Leave the entrance and filmstrip handoff under user control.
+    if (window.scrollY < Math.round(start) || window.scrollY > Math.round(end)) return
+    const target = Math.round(start + (end - start) * position.current / duration)
+    if (target !== window.scrollY) jumpToTime(target)
+  }, [duration])
 
   function toggleSound() {
     const current = active.current
@@ -139,12 +151,13 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         starts[slot] + Math.min(pending.get(player) ?? player.currentTime, reels[slot].durationSeconds),
         slot,
       )
+      syncPreview()
       const current = active.current
       playHover(player, muted, () => {
         if (active.current === current) setMuted(true)
       })
     },
-    [stop, focusCard, muted, display, starts, setMuted, reels],
+    [stop, focusCard, muted, display, starts, setMuted, reels, syncPreview],
   )
 
   const scrub = useCallback(
@@ -170,13 +183,15 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     let frame = 0
     const tick = () => {
       if (active.current !== playback) return
-      if (!pending.has(video) && !video.seeking)
+      if (!pending.has(video) && !video.seeking) {
         display(starts[slot] + Math.min(video.currentTime, reels[slot].durationSeconds), slot)
+        syncPreview()
+      }
       frame = requestAnimationFrame(tick)
     }
     tick()
     return () => cancelAnimationFrame(frame)
-  }, [playback, display, starts, reels])
+  }, [playback, display, starts, reels, syncPreview])
 
   useLayoutEffect(() => {
     const area = section.current!
@@ -238,15 +253,19 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
           })
         }
         const cursor = { time: 0 }
-        gsap.to(cursor, {
+        const tween = gsap.to(cursor, {
           time: duration,
           ease: 'none',
           onUpdate: () => {
-            scrub(cursor.time)
+            if (!isTimelineScroll()) scrub(cursor.time)
           },
           scrollTrigger: { trigger: area, start: 'top top', end: 'bottom bottom', scrub: true },
         })
-        return releaseScroll
+        scrollRange.current = tween.scrollTrigger!
+        return () => {
+          scrollRange.current = null
+          releaseScroll?.()
+        }
       },
       section,
     )
@@ -278,6 +297,8 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         const top = window.scrollY + area.getBoundingClientRect().top
         const distance = area.offsetHeight - screen.current!.offsetHeight
         jumpToTime(top + Math.ceil((time * distance) / duration - 1e-7))
+        parkedPointer.current = null
+        hoverAfter.current = 0
       }
       scrub(time)
     },
@@ -291,13 +312,20 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       if (active.current) stop()
     }
     function wheel(event: WheelEvent) {
-      if (event.deltaY && !event.ctrlKey) suspendHover()
+      if (!event.deltaY || event.ctrlKey || event.shiftKey || event.defaultPrevented) return
+      parkedPointer.current = { x: event.clientX, y: event.clientY }
+      suspendHover()
+    }
+    function scroll() {
+      if (isTimelineScroll()) return
+      suspendHover()
     }
     window.addEventListener('wheel', wheel, { capture: true, passive: true })
-    window.addEventListener('scroll', suspendHover, { passive: true })
+    window.addEventListener('scroll', scroll, { passive: true })
     return () => {
+      parkedPointer.current = null
       window.removeEventListener('wheel', wheel, true)
-      window.removeEventListener('scroll', suspendHover)
+      window.removeEventListener('scroll', scroll)
     }
   }, [visible, reduced, stop])
 
@@ -391,6 +419,9 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                           suppressHover.current !== slot &&
                           (e.movementX || e.movementY)
                         ) {
+                          const parked = parkedPointer.current
+                          if (parked && Math.hypot(e.clientX - parked.x, e.clientY - parked.y) < 6) return
+                          parkedPointer.current = null
                           start(slot, 'card')
                         }
                       }}
@@ -429,6 +460,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                               onEnded={() => {
                                 if (active.current?.slot !== slot) return
                                 display(starts[slot] + item.durationSeconds, slot)
+                                syncPreview()
                                 stopCard()
                               }}
                               playsInline

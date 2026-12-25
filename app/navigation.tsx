@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { isTimelineScroll } from './film-transition'
 
 export default function Navigation() {
   const bar = useRef<HTMLElement>(null)
@@ -21,6 +22,7 @@ export default function Navigation() {
       header.toggleAttribute('data-between', window.scrollY > 12 && top > 0)
     }
     function scroll() {
+      if (isTimelineScroll()) return
       header.setAttribute('data-scrolling', '')
       clearTimeout(timer)
       timer = window.setTimeout(settle, 175)
