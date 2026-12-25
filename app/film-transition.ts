@@ -1,0 +1,195 @@
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+// Match the native scroll displacement directly throughout the handoff.
+export function filmTransition(
+  area: HTMLElement,
+  panel: HTMLElement,
+  setFilms: (active: boolean) => void,
+) {
+  const shorts = document.querySelector<HTMLElement>('#work .work-screen')!
+  const tape = shorts.querySelector<HTMLElement>('.edit-timeline')!
+  const frame = shorts.querySelector<HTMLElement>('.frames')!
+  const film = panel.querySelector<HTMLElement>('.reel-window')!
+  const frameScale = 1.8
+  // Measure in layout coordinates so a refresh mid-scroll ignores animated transforms.
+  const lift = () => film.offsetTop - tape.offsetTop - frame.offsetTop - frame.offsetHeight / 2
+  const crop = () => Math.max(0, (film.offsetHeight - frame.offsetHeight * frameScale) / 2)
+  const feed = { duration: 0.36, ease: 'power1.inOut' }
+  const open = { duration: 0.28, ease: 'sine.inOut' }
+  const transition = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: area,
+      start: 'top bottom',
+      end: 'top top',
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => setFilms(self.progress >= 0.55),
+      onRefresh: (self) => setFilms(self.progress >= 0.55),
+    },
+  })
+  transition
+    .to(shorts, { yPercent: 100, duration: 1, force3D: true }, 0)
+    .fromTo(panel, { yPercent: -100 }, { yPercent: 0, duration: 1, force3D: true }, 0)
+    .to(shorts, { pointerEvents: 'none', duration: 0 }, 0.01)
+    .fromTo(panel, { pointerEvents: 'none' }, { pointerEvents: 'auto', duration: 0.01 }, 0.96)
+    .to(shorts.querySelector('.reel-stage'), { yPercent: -18, opacity: 0, duration: 0.28 }, 0)
+    .to(
+      shorts.querySelectorAll('.wave, .ruler, .clip-name, .playhead'),
+      { opacity: 0, duration: 0.18 },
+      0,
+    )
+    .to(
+      tape,
+      {
+        y: lift,
+        scaleX: () => panel.clientWidth / tape.clientWidth,
+        duration: 0.32,
+        ease: 'sine.inOut',
+      },
+      0.04,
+    )
+    .to(
+      shorts.querySelectorAll('.frames'),
+      {
+        scaleY: frameScale,
+        duration: 0.24,
+        ease: 'sine.inOut',
+      },
+      0.12,
+    )
+
+    // Feed both ends at identical speed, edge to edge under the same perforations.
+    .fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.3)
+    .to(tape, { x: () => -panel.clientWidth, ...feed }, 0.36)
+    .fromTo(film, { xPercent: 100, yPercent: -50, y: 0 }, { xPercent: 0, ...feed }, 0.36)
+    .to(shorts, { autoAlpha: 0, duration: 0.2 }, 0.72)
+    .fromTo(panel, { '--film-light': 0 }, { '--film-light': 1, duration: 0.27 }, 0.73)
+
+    // Open the aperture and carry the perforations out along its edges.
+    .fromTo(
+      film,
+      { clipPath: () => 'inset(' + crop() + 'px 0px)' },
+      { clipPath: 'inset(0px 0px)', ...open },
+      0.72,
+    )
+    .fromTo(
+      panel.querySelectorAll('.film-perfs'),
+      { y: (i) => (i ? -crop() : crop()) },
+      { y: 0, ...open },
+      0.72,
+    )
+    .fromTo(panel, { '--film-controls': 0 }, { '--film-controls': 1, duration: 0.16 }, 0.84)
+    .from(
+      panel.querySelectorAll('.scene-heading, .film-details, .reel-arrow'),
+      { opacity: 0, duration: 0.2, ease: 'power1.out' },
+      0.8,
+    )
+
+  return paceHandoff(transition.scrollTrigger!, shorts.parentElement!)
+}
+
+// Wheel deltas are only a prediction. Track actual scroll travel too, since a
+// trackpad fling can keep moving the page after wheel events stop being cancelable.
+function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
+  const crossingMs = 1500
+  let frame = 0
+  let previous = 0
+  let position = window.scrollY
+  let target = position
+  let lastY = position
+  let lastInput = -Infinity
+  let exiting = 0
+
+  function reset() {
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    exiting = 0
+    lastY = window.scrollY
+  }
+
+  function render() {
+    window.scrollTo({ top: position, behavior: 'instant' })
+    lastY = window.scrollY
+    ScrollTrigger.update()
+  }
+
+  function advance(now: number) {
+    frame = 0
+    const elapsed = Math.min(40, Math.max(0, now - previous))
+    previous = now
+    const step = ((range.end - range.start) * elapsed) / crossingMs
+    const remaining = target - position
+    position = Math.abs(remaining) <= step ? target : position + Math.sign(remaining) * step
+    render()
+    if (position !== target) frame = requestAnimationFrame(advance)
+    else if (target === Math.round(range.end)) exiting = 1
+    else if (target === Math.round(range.start)) exiting = -1
+  }
+
+  function travel(y: number, delta: number, event?: WheelEvent) {
+    const start = Math.round(range.start)
+    const end = Math.round(range.end)
+    if (end <= start || !delta || document.documentElement.hasAttribute('data-intro-locked')) return
+    const now = performance.now()
+    // Absorb the tail of the same gesture, but let a new gesture leave the scene.
+    if (exiting === Math.sign(delta) && now - lastInput < 120) {
+      lastInput = now
+      event?.preventDefault()
+      if (!event) render()
+      return
+    }
+    exiting = 0
+    if (delta > 0 ? y >= end || y + delta <= start : y <= start || y + delta >= end) {
+      if (frame) reset()
+      return
+    }
+
+    event?.preventDefault()
+    lastInput = now
+    const clamp = (value: number) => Math.min(end, Math.max(start, value))
+    if (!frame) {
+      position = target = clamp(y)
+      delta -= position - y
+      previous = now
+      frame = requestAnimationFrame(advance)
+    }
+    if ((target - position) * delta < 0) target = position
+    target = clamp(target + delta)
+    // Restore the last animated frame before the browser paints a native jump.
+    if (Math.abs(window.scrollY - position) > 0.5) render()
+  }
+
+  function wheel(event: WheelEvent) {
+    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey) return
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
+    travel(window.scrollY, event.deltaY * unit, event)
+  }
+
+  function scroll() {
+    const from = lastY
+    lastY = window.scrollY
+    if (from === lastY) return
+    // Explicit navigation must bypass the gallery's scroll pacing.
+    const destination = document.getElementById(location.hash.slice(1))
+    if (
+      (destination && Math.abs(destination.getBoundingClientRect().top) < 1) ||
+      (lastY < range.start && from >= range.start && Math.abs(work.getBoundingClientRect().top) < 1)
+    ) {
+      reset()
+      return
+    }
+    travel(from, lastY - from)
+  }
+
+  window.addEventListener('wheel', wheel, { passive: false })
+  window.addEventListener('scroll', scroll, { capture: true, passive: true })
+  window.addEventListener('resize', reset)
+  return () => {
+    reset()
+    window.removeEventListener('wheel', wheel)
+    window.removeEventListener('scroll', scroll, true)
+    window.removeEventListener('resize', reset)
+  }
+}

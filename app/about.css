@@ -1,0 +1,231 @@
+#about {
+  position: relative;
+  --gold: #ffdf92;
+  color: #fff5e3;
+  background: linear-gradient(#060606, #070606 20%, #060505);
+  overflow: clip;
+  container-type: inline-size;
+}
+.about-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+.about-sheet {
+  position: relative;
+  width: min(100cqw, max(900px, 85cqw), 151svh);
+  container-type: inline-size;
+  aspect-ratio: 1182 / 665;
+}
+.about-intro,
+.about-why .about-sheet > * {
+  margin-inline: 7.7%;
+}
+.about-intro {
+  padding-top: 4.65cqw;
+  width: 48%;
+  font-size: 1.96cqw;
+  line-height: 1.34;
+  letter-spacing: -0.003em;
+}
+.about-label {
+  font-size: 1.8cqw;
+  font-weight: 750;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.about-label::after {
+  content: '';
+  display: block;
+  width: 4.8cqw;
+  height: 0.24cqw;
+  background: currentColor;
+  margin-block: 1.45cqw 1.1cqw;
+}
+#about h2,
+#about h3 {
+  font-weight: 760;
+  font-size: 6.55cqw;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+#about em,
+.about-choice {
+  font:
+    italic 500 1.14em/1 'Bodoni Moda',
+    serif;
+  letter-spacing: -0.04em;
+  color: var(--gold);
+}
+#about h2 em {
+  display: inline-block;
+  margin-left: 0.04em;
+  transform-origin: left bottom;
+  transform: skewX(-5deg) scaleX(1.1);
+}
+.about-intro p:not(.about-label) {
+  margin-top: 1.38cqw;
+}
+.about-intro strong {
+  color: var(--gold);
+  font-weight: 740;
+}
+.about-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: var(--gold);
+  overflow: visible;
+  pointer-events: none;
+}
+.orbit-star,
+.gold-thread {
+  filter: drop-shadow(0 0 5px #ffc35866);
+}
+#about h3 {
+  padding-top: 5.15cqw;
+  font-size: 7.15cqw;
+}
+.consulting {
+  display: grid;
+  grid-template-columns: 46% 47%;
+  justify-content: space-between;
+  margin-top: 2.15cqw;
+  font-size: 1.98cqw;
+  line-height: 1.34;
+  letter-spacing: -0.003em;
+}
+.about-choice {
+  margin-top: 2.5cqw;
+  font-size: 3.65cqw;
+  line-height: 1.15;
+  letter-spacing: -0.024em;
+}
+@media (min-width: 761px) {
+  .about-choice span {
+    display: block;
+  }
+}
+.about-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4.5cqw;
+  font-size: 1.94cqw;
+  letter-spacing: -0.02em;
+}
+.about-metric {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 1.15cqw;
+}
+.about-metric:nth-child(2) {
+  position: relative;
+}
+.about-metric:nth-child(2)::before,
+.about-metric:nth-child(2)::after {
+  content: '';
+  position: absolute;
+  width: 2.05cqw;
+  aspect-ratio: 1;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+}
+.about-metric:nth-child(2)::before {
+  right: calc(100% + 3.2cqw);
+}
+.about-metric:nth-child(2)::after {
+  left: calc(100% + 3.2cqw);
+}
+.metric-roll {
+  display: flex;
+  height: 1em;
+  overflow: hidden;
+  color: var(--gold);
+  font-size: 3.55cqw;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.04em;
+}
+.metric-digit {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: right;
+}
+.metric-digit span {
+  flex: none;
+  height: 1em;
+}
+@media (max-width: 760px) {
+  .about-page {
+    min-height: auto;
+    padding: max(70px, 12vw) 0 8vw;
+  }
+  .about-sheet {
+    aspect-ratio: auto;
+    width: 100%;
+  }
+  .about-intro {
+    padding: 0;
+    width: auto;
+    font-size: clamp(16px, 4vw, 20px);
+  }
+  .about-label {
+    font-size: 15px;
+  }
+  .about-label::after {
+    height: 2px;
+    width: 42px;
+    margin-block: 10px 18px;
+  }
+  #about h2,
+  #about h3 {
+    font-size: 8.3cqw;
+  }
+  .about-intro p:not(.about-label),
+  .consulting,
+  .about-choice,
+  .about-metrics {
+    margin-top: 5vw;
+  }
+  #about h2 em {
+    transform: skewX(-5deg);
+  }
+  .about-orbit {
+    position: relative;
+    width: 190%;
+    max-width: none;
+    margin: -9% 0 -18% -94%;
+  }
+  .about-why {
+    border-top: 1px solid #ffdf9240;
+    padding: 9vw 0 16vw;
+  }
+  .consulting {
+    grid-template-columns: 1fr;
+    gap: 4vw;
+    font-size: clamp(16px, 4vw, 20px);
+  }
+  .about-choice {
+    font-size: 5.55cqw;
+  }
+  .about-metrics {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+    font-size: 16px;
+  }
+  .metric-roll {
+    font-size: 30px;
+    width: 2.4em;
+  }
+  .about-metric:nth-child(2)::before,
+  .about-metric:nth-child(2)::after {
+    display: none;
+  }
+}

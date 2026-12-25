@@ -1,0 +1,326 @@
+.site-nav[data-contact] {
+  right: max(6%, 38px);
+}
+#contact {
+  --gold: #ffe08c;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: clip;
+  background: linear-gradient(#060505, #0a0808 45%, #090708);
+  color: #fff2cd;
+  container-type: inline-size;
+}
+.view-corner {
+  position: absolute;
+  width: clamp(18px, 2cqw, 42px);
+  aspect-ratio: 1;
+  border: solid var(--gold);
+  border-width: max(2px, 0.18cqw) 0 0 max(2px, 0.18cqw);
+  top: 3%;
+  left: 1.7%;
+}
+.view-corner:nth-child(even) {
+  left: auto;
+  right: 1.7%;
+  rotate: 90deg;
+}
+.view-corner:nth-child(n + 3) {
+  top: auto;
+  bottom: 3%;
+  rotate: -90deg;
+}
+.view-corner:nth-child(4) {
+  rotate: 180deg;
+}
+.contact-rec,
+.contact-clock {
+  position: absolute;
+  font:
+    500 clamp(12px, 1.2cqw, 30px)/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  top: 5%;
+}
+.contact-rec {
+  left: 4.8%;
+  display: flex;
+  align-items: center;
+  gap: 1.25em;
+}
+.contact-clock {
+  right: 5%;
+  top: 9%;
+}
+.contact-rec i {
+  width: 0.62em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff4736;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-rec i {
+    animation: rec-blink 1.55s ease-in-out infinite;
+  }
+}
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.contact-stage {
+  width: min(100cqw, 177.7svh);
+  aspect-ratio: 1672/941;
+  position: relative;
+  container-type: inline-size;
+}
+.contact-copy {
+  position: absolute;
+  left: 6.2%;
+  top: 22%;
+}
+.contact-heading {
+  font-size: 9.5cqw;
+  letter-spacing: -0.045em;
+  font-weight: 780;
+  line-height: 0.95;
+}
+.contact-heading em {
+  position: relative;
+  display: block;
+  color: var(--gold);
+  font:
+    italic 500 25cqw/0.7 'Bodoni Moda',
+    serif;
+  letter-spacing: -0.035em;
+  padding-left: 0.8cqw;
+  margin-top: -0.5cqw;
+}
+.contact-heading svg {
+  position: absolute;
+  overflow: visible;
+  width: 46.65cqw;
+  left: -2.3cqw;
+  top: 0.2cqw;
+  filter: drop-shadow(0 0 5px #eabe5c44);
+}
+.contact-prompt {
+  margin: 2.2cqw 0 0 0.3cqw;
+  font-size: 2.55cqw;
+  letter-spacing: 0.01em;
+}
+.contact-board {
+  position: absolute;
+  top: 37.2%;
+  left: 57.6%;
+  width: 37.2%;
+  border: 1px solid #f5dfa9;
+  border-radius: 0.4cqw;
+  padding: 0 0.45cqw 0.45cqw;
+}
+.slate {
+  position: absolute;
+  bottom: 100%;
+  width: calc(100% + 2px);
+  max-width: none;
+  left: -1px;
+  overflow: visible;
+  color: var(--gold);
+}
+.slate-arm {
+  transform-origin: 22px 29px;
+  transform: rotate(-11deg);
+}
+.contact-board h3 {
+  display: flex;
+  align-items: center;
+  height: 5.1cqw;
+  text-transform: uppercase;
+  padding-left: 2cqw;
+  letter-spacing: 0.42em;
+  font-size: 1.45cqw;
+  font-weight: 720;
+  color: var(--gold);
+}
+.contact-row {
+  position: relative;
+}
+.contact-row + .contact-row {
+  border-top: 1px solid #f5dfa982;
+}
+.contact-row a {
+  display: flex;
+  align-items: center;
+  height: 5.5cqw;
+  gap: 2.35cqw;
+  padding-inline: 2.4cqw 1.8cqw;
+  font-size: 2.1cqw;
+  font-weight: 500;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.contact-row span {
+  flex: 1;
+}
+.contact-row svg {
+  width: 3cqw;
+  height: 3cqw;
+  stroke-width: 1.5;
+}
+.contact-row small {
+  font-size: 1cqw;
+  letter-spacing: 0.06em;
+}
+.contact-row a[aria-disabled] {
+  opacity: 0.66;
+}
+.email-row,
+.contact-row a[href]:is(:hover, :focus-visible) {
+  background: var(--gold);
+  color: #110e09;
+}
+.email-row a[href]:is(:hover, :focus-visible),
+.email-row:hover {
+  background: #ffebb4;
+}
+.contact-row svg:last-child {
+  transition: translate 0.25s;
+}
+.contact-row a[href]:is(:hover, :focus-visible) svg:last-child {
+  translate: 0.25cqw -0.25cqw;
+}
+.email-row button {
+  position: absolute;
+  right: 6cqw;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 3.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.email-row button:hover {
+  background: #37270f22;
+}
+.email-row button svg {
+  width: 1.45cqw;
+  height: 1.45cqw;
+}
+.contact-board [role='status'] {
+  position: absolute;
+  top: 105%;
+  right: 0;
+  color: var(--gold);
+  font-size: max(14px, 1.3cqw);
+  user-select: all;
+}
+#contact footer {
+  position: absolute;
+  inset: auto 5% 6% 5.4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: max(14px, 1.3cqw);
+  font-weight: 550;
+}
+#contact footer span {
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+}
+#contact footer a {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  letter-spacing: 0.06em;
+}
+#contact footer a:hover {
+  color: var(--gold);
+}
+#contact footer svg {
+  width: 1em;
+  height: 1em;
+}
+#contact :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 760px) {
+  #contact {
+    padding: 110px 0 120px;
+  }
+  .contact-rec,
+  .contact-clock {
+    top: 64px;
+  }
+  .contact-rec {
+    gap: 0.7em;
+    left: 7%;
+  }
+  .contact-clock {
+    right: 7%;
+  }
+  .contact-stage {
+    width: min(100%, 600px);
+    aspect-ratio: auto;
+  }
+  .contact-copy,
+  .contact-board {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 82%;
+    margin: auto;
+  }
+  .contact-heading {
+    font-size: 17cqw;
+  }
+  .contact-heading em {
+    font-size: 44cqw;
+  }
+  .contact-heading svg {
+    width: 83cqw;
+    left: -3cqw;
+  }
+  .contact-prompt {
+    font-size: 5cqw;
+    margin-top: 4cqw;
+  }
+  .contact-board {
+    margin-top: 30cqw;
+    padding: 0 1cqw 1cqw;
+    border-radius: 1cqw;
+  }
+  .contact-board h3 {
+    font-size: 3.3cqw;
+    height: 12cqw;
+    padding-left: 4cqw;
+  }
+  .contact-row a {
+    font-size: 5cqw;
+    height: max(48px, 13cqw);
+    padding: 0 4cqw;
+    gap: 4cqw;
+  }
+  .contact-row svg {
+    width: 7cqw;
+    height: 7cqw;
+  }
+  .contact-row small {
+    font-size: 2.6cqw;
+  }
+  .email-row button {
+    width: 10cqw;
+    right: 15cqw;
+  }
+  .email-row button svg {
+    width: 4.5cqw;
+    height: 4.5cqw;
+  }
+  #contact footer {
+    inset: auto 8% 5%;
+  }
+}

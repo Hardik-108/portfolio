@@ -1,0 +1,182 @@
+#films {
+  position: relative;
+  --gold: #f6d99d;
+  color: #fff1d6;
+}
+#films .work-screen {
+  --film-width: min(59.5cqw, 105cqh);
+  --film-height: calc(var(--film-width) * 0.5625);
+  --gutter: max(8px, 0.85cqw);
+  --perfs: clamp(16px, 4cqh, 52px);
+  --mid: 49cqh;
+}
+#films .reel-stage {
+  inset: 0;
+}
+#films .scene-heading {
+  top: max(6.8cqh, 38px);
+  height: 4.6cqh;
+}
+#films .work-screen::before {
+  opacity: var(--film-light, 1);
+  mask-image: none;
+  background: radial-gradient(ellipse 69% 67% at 50% 56%, #251b10, #0b0906 65%, #060606);
+}
+#films :is(.play-disc, .reel-number) {
+  opacity: var(--film-controls, 1);
+}
+#films .reel-deck {
+  inset: 0;
+}
+#films .reel-window,
+.film-band {
+  position: absolute;
+  inset: var(--mid) 0 auto;
+  transform: translateY(-50%);
+  height: var(--film-height);
+}
+.film-band {
+  height: calc(var(--film-height) + 2 * var(--perfs));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#films .reel-window {
+  background: #080705;
+}
+.film-perfs {
+  height: var(--perfs);
+  background: repeating-linear-gradient(105deg, #eac98950, #ab82453b 7%, #f6d99d45 12%, #70583b40 17%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' viewBox='0 0 32 24'%3E%3Crect x='10' y='4' width='12' height='16' rx='2' fill='white'/%3E%3C/svg%3E")
+    center / auto 90% repeat-x;
+}
+#films .reel-rail {
+  inset: 0 auto 0 calc(50% - (var(--film-width) + var(--gutter)) / 2);
+  width: calc(var(--film-width) + var(--gutter));
+  transition-duration: 0.65s;
+}
+#films .reel {
+  width: var(--film-width);
+  height: var(--film-height);
+  aspect-ratio: 16 / 9;
+  opacity: 0.68;
+}
+#films .reel[data-focused] {
+  opacity: 1;
+}
+#films .reel-picture {
+  transform: none;
+}
+#films .reel::after {
+  box-shadow: inset 0 0 0 2px #f6d99da8;
+}
+#films .play-disc {
+  width: clamp(40px, 8.4%, 90px);
+}
+#films .reel-number {
+  top: 4%;
+  left: 2.5%;
+}
+#films .reel-sound {
+  right: 2.5%;
+  bottom: 4%;
+}
+#films .reel-arrow {
+  top: 91.5%;
+}
+#films .previous {
+  left: 4.5%;
+}
+#films .next {
+  left: 95.5%;
+}
+.film-details {
+  position: absolute;
+  top: 85%;
+  width: 100%;
+  text-align: center;
+  line-height: 1.15;
+  pointer-events: none;
+}
+.film-details h4 {
+  font-size: min(3.5cqw, 6cqh);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+.film-details p {
+  margin-top: 0.48em;
+  font-size: clamp(12px, 1.35cqw, 2.7cqh);
+  font-weight: 600;
+  color: var(--gold);
+}
+.film-details p span {
+  padding-inline: 0.5em;
+}
+.film-progress {
+  position: absolute;
+  top: calc(var(--mid) - var(--film-height) / 2 - var(--perfs) - 85cqh);
+  height: var(--perfs);
+  left: calc(50% - var(--film-width) / 2);
+  width: var(--film-width);
+  pointer-events: auto;
+  z-index: 3;
+  background: linear-gradient(to right, #ff4636 var(--played, 0%), transparent 0) left top / 100% 1px
+    no-repeat;
+}
+.film-progress::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  left: var(--played, 0%);
+  width: max(2px, 0.2cqw);
+  height: 85%;
+  background: #ff4134;
+  box-shadow: 0 0 8px #fa493d66;
+  pointer-events: none;
+}
+.film-progress input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.film-progress:focus-within {
+  outline: 1px solid var(--gold);
+}
+@container (max-aspect-ratio: 3/2) {
+  #films .work-screen .reel-stage,
+  #films .film-details {
+    --film-width: min(75cqw, 90cqh);
+    --film-height: calc(var(--film-width) * 0.5625);
+  }
+}
+.last-short-preview {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.38;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, black 65%);
+}
+#films [data-column='1'] .reel-sound {
+  left: 2.5%;
+  right: auto;
+}
+#films [data-column='-1'] .reel-number {
+  left: auto;
+  right: 2.5%;
+}
+#films [data-column='1'] .play-disc {
+  left: calc((100cqw - var(--film-width)) / 4 - var(--gutter) / 2);
+}
+#films [data-column='-1'] .play-disc {
+  left: calc(100% - (100cqw - var(--film-width)) / 4 + var(--gutter) / 2);
+}

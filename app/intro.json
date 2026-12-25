@@ -1,0 +1,20 @@
+{
+  "audioLead": 0.12,
+  "letter": 0.28,
+  "sweep": 2.54,
+  "editor": 2.988,
+  "ampersand": 3.3336,
+  "storyteller": 3.5,
+  "portrait": 3.8584,
+  "greeting": 4.5752,
+  "name": 4.8696,
+  "experience": 5.1896,
+  "countStart": 5.31,
+  "countStep": 0.21,
+  "accent": 5.9696,
+  "summary": 6.02,
+  "summaryLock": 6.295,
+  "skills": 6.584,
+  "skillDuration": 0.18,
+  "sweepDuration": 0.4
+}

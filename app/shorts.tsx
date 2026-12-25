@@ -1,0 +1,561 @@
+'use client'
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Play, Volume2, VolumeX } from 'lucide-react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { shortSequence, filmSequence, visibleClips, timecode, pad } from './projects'
+import Timeline from './timeline'
+import { playHover } from './preview-audio'
+import { filmTransition } from './film-transition'
+import './shorts.css'
+import './films.css'
+
+type Playback = { slot: number; mode: 'card' | 'pinned' }
+
+// Coalesce scroll events while the decoder is still seeking the previous frame.
+const pending = new WeakMap<HTMLVideoElement, number>()
+function flush(player: HTMLVideoElement) {
+  const seconds = pending.get(player)
+  if (seconds === undefined || !player.readyState || player.seeking) return
+  pending.delete(player)
+  // A seek at zero also replaces the poster with the actual opening frame.
+  if (player.currentTime !== seconds || seconds === 0) player.currentTime = seconds
+}
+
+export default function Work() {
+  const [muted, setMuted] = useState(true)
+  const [inFilms, setFilms] = useState(false)
+  const shared = { muted, setMuted, inFilms, setFilms }
+  return (
+    <>
+      <Gallery {...shared} landscape={false} />
+      <Gallery {...shared} landscape />
+    </>
+  )
+}
+
+type GalleryProps = {
+  landscape: boolean
+  inFilms: boolean
+  setFilms: (value: boolean) => void
+  muted: boolean
+  setMuted: (value: boolean) => void
+}
+
+function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps) {
+  const { items: reels, starts, locate, duration } = landscape ? filmSequence : shortSequence
+  const noun = landscape ? 'film' : 'reel'
+  const section = useRef<HTMLElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const players = useRef<(HTMLVideoElement | null)[]>([])
+  const clock = useRef<HTMLOutputElement>(null)
+  const head = useRef<HTMLDivElement>(null)
+  const position = useRef(0)
+  const active = useRef<Playback | null>(null)
+  const trigger = useRef<ScrollTrigger | null>(null)
+  const [playback, setPlayback] = useState<Playback | null>(null)
+  const suppressHover = useRef<number | null>(null)
+  const [index, setIndex] = useState(0)
+  const [intersecting, setIntersecting] = useState(false)
+  const [reduced, setReduced] = useState(false)
+
+  const enabled = reduced || inFilms === landscape
+  const visible = enabled && intersecting
+  const [first, setFirst] = useState(0)
+
+  // Playback can move the playhead independently of the pinned section's scroll offset.
+  const playbackOrigin = useRef<number | null>(null)
+
+  function toggleSound() {
+    const current = active.current
+    if (current) {
+      const player = players.current[current.slot]
+      if (player) player.muted = !muted
+    }
+    setMuted(!muted)
+  }
+
+  const focusCard = useCallback(
+    (next: number, preview = false) => {
+      if (landscape) {
+        if (!preview) setFirst(next)
+        setIndex(next)
+        return
+      }
+      setIndex(next)
+      // Keep visible clips in their columns. Move only enough to reveal a new clip.
+      setFirst((left) => Math.min(next, Math.max(left, next - visibleClips + 1)))
+    },
+    [landscape],
+  )
+
+  const display = useCallback(
+    (time: number, clip = locate(time).index) => {
+      position.current = time
+      if (!head.current || !clock.current) return
+      const label = timecode(time)
+      // Equal-width columns keep each clip directly below its video, regardless of length.
+      const column = clip + (time - starts[clip]) / reels[clip].durationSeconds
+      if (landscape) {
+        const fraction = (time - starts[clip]) / reels[clip].durationSeconds
+        head.current.style.setProperty('--played', fraction * 100 + '%')
+        const range = head.current.querySelector('input')!
+        range.value = String(time - starts[clip])
+      } else head.current.style.transform = 'translate3d(' + (column / visibleClips) * 100 + '%,0,0)'
+      const compact = label.startsWith('00:') ? label.slice(3) : label
+      if (clock.current.value !== compact) {
+        clock.current.value = compact
+        if (!landscape) {
+          head.current.setAttribute('aria-valuenow', time.toFixed(3))
+          head.current.setAttribute('aria-valuetext', label)
+        }
+      }
+    },
+    [landscape, locate, reels, starts],
+  )
+
+  const stop = useCallback(() => {
+    if (!active.current) return
+    const player = players.current[active.current.slot]
+    if (player) {
+      player.muted = true
+      player.pause()
+    }
+    active.current = null
+    setPlayback(null)
+  }, [])
+
+  const start = useCallback(
+    (slot: number, mode: Playback['mode']) => {
+      const player = players.current[slot]
+      if (!player) return
+      if (active.current?.slot === slot && active.current.mode === mode) return
+      if (active.current?.slot !== slot) stop()
+      if (!reduced && playbackOrigin.current === null) {
+        trigger.current?.getTween()?.progress(1)
+        playbackOrigin.current = window.scrollY
+      }
+      focusCard(slot, mode === 'card')
+      active.current = { slot, mode }
+      setPlayback(active.current)
+      if (player.ended) player.currentTime = 0
+      display(
+        starts[slot] + Math.min(pending.get(player) ?? player.currentTime, reels[slot].durationSeconds),
+        slot,
+      )
+      const current = active.current
+      playHover(player, muted, () => {
+        if (active.current === current) setMuted(true)
+      })
+    },
+    [stop, focusCard, muted, reduced, display, starts, setMuted, reels],
+  )
+
+  const scrub = useCallback(
+    (time: number) => {
+      const { index: slot, seconds } = locate(time)
+      stop()
+      focusCard(slot)
+      display(time)
+      const player = players.current[slot]
+      if (!player) return
+      player.muted = true
+      pending.set(player, seconds)
+      flush(player)
+    },
+    [display, stop, focusCard, locate],
+  )
+
+  useEffect(() => {
+    if (!playback) return
+    const { slot } = playback
+    const video = players.current[slot]
+    if (!video) return
+    let frame = 0
+    const tick = () => {
+      if (active.current !== playback) return
+      if (!pending.has(video) && !video.seeking)
+        display(starts[slot] + Math.min(video.currentTime, reels[slot].durationSeconds), slot)
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(frame)
+  }, [playback, display, starts, reels])
+
+  useLayoutEffect(() => {
+    const area = section.current!
+    const panel = screen.current!
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIntersecting(entry.intersectionRatio >= 0.5)
+      },
+      { threshold: [0.5] },
+    )
+    observer.observe(panel)
+    gsap.registerPlugin(ScrollTrigger)
+    const media = gsap.matchMedia()
+    media.add(
+      { normal: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' },
+      (ctx) => {
+        const reduce = !!ctx.conditions?.reduced
+        setReduced(reduce)
+        if (reduce) return
+        const releaseScroll = landscape ? filmTransition(area, panel, setFilms) : undefined
+        if (!landscape) {
+          gsap.to(document.querySelector('#top .stage'), {
+            opacity: 0,
+            yPercent: -6,
+            ease: 'none',
+            scrollTrigger: { trigger: area, start: 'top 95%', end: 'top 14%', scrub: true },
+          })
+          gsap.from('.reel-stage', {
+            opacity: 0,
+            yPercent: 8,
+            ease: 'sine.out',
+            scrollTrigger: { trigger: area, start: 'top 95%', end: 'top 10%', scrub: true },
+          })
+          // Wait until the card centers approach the viewport before opening the masks.
+          const cards = Array.from(panel.querySelectorAll<HTMLElement>('.reel')).slice(0, visibleClips)
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: area, start: 'top 58%', end: 'top top', scrub: 0.55 },
+            })
+            .fromTo(
+              cards,
+              { clipPath: 'inset(50% 5%)', '--reveal-scale': 1.14 },
+              {
+                clipPath: 'inset(0% 0%)',
+                '--reveal-scale': 1,
+                duration: 0.745,
+                stagger: 0.085,
+                ease: 'sine.inOut',
+                clearProps: 'clipPath,--reveal-scale',
+              },
+              0,
+            )
+            .from(panel.querySelectorAll('.reel-arrow'), { opacity: 0, duration: 0.18 }, 0.82)
+          gsap.from('.edit-timeline', {
+            yPercent: 48,
+            opacity: 0,
+            ease: 'power1.out',
+            scrollTrigger: { trigger: area, start: 'top 27%', end: 'top top', scrub: 0.35 },
+          })
+        }
+        const cursor = { time: 0 }
+        const tween = gsap.to(cursor, {
+          time: duration,
+          ease: 'none',
+          onUpdate: () => {
+            if (playbackOrigin.current === null) scrub(cursor.time)
+          },
+          scrollTrigger: { trigger: area, start: 'top top', end: 'bottom bottom', scrub: 0.18 },
+        })
+        trigger.current = tween.scrollTrigger ?? null
+        return () => {
+          releaseScroll?.()
+          trigger.current = null
+        }
+      },
+      section,
+    )
+    return () => {
+      observer.disconnect()
+      media.revert()
+    }
+  }, [scrub, landscape, duration, setFilms])
+
+  useLayoutEffect(() => {
+    if (visible) scrub(position.current)
+    else stop()
+  }, [visible, scrub, stop])
+
+  useEffect(() => {
+    window.addEventListener('blur', stop)
+    document.addEventListener('visibilitychange', stop)
+    return () => {
+      window.removeEventListener('blur', stop)
+      document.removeEventListener('visibilitychange', stop)
+    }
+  }, [stop])
+
+  const seek = useCallback(
+    (value: number) => {
+      playbackOrigin.current = null
+      const time = Math.max(0, Math.min(duration, value))
+      const area = section.current!
+      if (!reduced) {
+        const top = window.scrollY + area.getBoundingClientRect().top
+        const distance = area.offsetHeight - screen.current!.offsetHeight
+        window.scrollTo({
+          top: top + Math.ceil((time * distance) / duration - 1e-7),
+          behavior: 'instant',
+        })
+        ScrollTrigger.update()
+        trigger.current?.getTween()?.progress(1)
+      }
+      scrub(time)
+    },
+    [reduced, scrub, duration],
+  )
+
+  useLayoutEffect(() => {
+    if (!visible || reduced) return
+    // Align the page once before native scrolling, using the last displayed frame
+    // even if the pointer has left the card. Subsequent deltas use normal GSAP scrub.
+    function resume() {
+      if (playbackOrigin.current !== null) seek(position.current)
+    }
+    function wheel(event: WheelEvent) {
+      if (event.deltaY && !event.ctrlKey && !event.defaultPrevented) resume()
+    }
+    function key(event: KeyboardEvent) {
+      if (
+        !event.defaultPrevented &&
+        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' '].includes(event.key)
+      )
+        resume()
+    }
+    function scroll() {
+      const origin = playbackOrigin.current
+      if (origin === null || window.scrollY === origin) return
+      // Touch, scrollbar and already-applied trackpad deltas must be preserved.
+      const distance = section.current!.offsetHeight - screen.current!.offsetHeight
+      if (distance > 0) seek(position.current + ((window.scrollY - origin) * duration) / distance)
+    }
+    window.addEventListener('wheel', wheel, { capture: true, passive: true })
+    window.addEventListener('keydown', key)
+    window.addEventListener('scroll', scroll, { capture: true, passive: true })
+    return () => {
+      playbackOrigin.current = null
+      window.removeEventListener('wheel', wheel, true)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', scroll, true)
+    }
+  }, [visible, reduced, seek, duration])
+
+  const navigationIndex = landscape ? first : index
+  const select = useCallback(
+    (next: number) => {
+      if (next >= 0 && next < reels.length) seek(starts[next])
+    },
+    [seek, starts, reels.length],
+  )
+
+  useEffect(() => {
+    function step(event: KeyboardEvent) {
+      if (!visible || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        select(navigationIndex + (event.key === 'ArrowRight' ? 1 : -1))
+      }
+    }
+    window.addEventListener('keydown', step)
+    return () => window.removeEventListener('keydown', step)
+  }, [visible, navigationIndex, select])
+
+  return (
+    <section
+      id={landscape ? 'films' : 'work'}
+      inert={!enabled}
+      ref={section}
+      aria-label={landscape ? 'Long form films' : 'Shorts and reels'}
+      aria-roledescription="carousel"
+      style={{ height: 100 + (landscape ? reels.length * 105 : duration * 15) + 'svh' }}
+    >
+      <div className="work-screen" ref={screen}>
+        <div className="reel-stage">
+          <header className="scene-heading">
+            <h2>
+              <span>{landscape ? 'Scene 02' : 'Scene 01'}</span> {landscape ? 'Films' : 'Showreels'}
+            </h2>
+            <output className="scene-clock" aria-label="Timeline timecode" aria-live="off" ref={clock}>
+              00:00:00
+            </output>
+            <span className="scene-rule" aria-hidden="true" />
+            <span>{landscape ? 'Long-form' : 'Short-form'}</span>
+          </header>
+          <div className="reel-deck">
+            {landscape && (
+              <div className="film-band" aria-hidden="true">
+                <div className="film-perfs" />
+                <div className="film-perfs" />
+              </div>
+            )}
+            <div className="reel-window">
+              <div
+                className="reel-rail"
+                style={{
+                  transform: 'translate3d(' + (-first * 100) / (landscape ? 1 : visibleClips) + '%,0,0)',
+                }}
+              >
+                {landscape && (
+                  <div
+                    className="last-short-preview"
+                    aria-hidden="true"
+                    style={{ backgroundImage: 'url(' + shortSequence.items.at(-1)?.poster + ')' }}
+                  />
+                )}
+                {reels.map((item, slot) => {
+                  const column = slot - first
+                  const hidden = landscape ? Math.abs(column) > 1 : column < 0 || column >= visibleClips
+                  const focused = slot === index
+                  const playing = playback?.slot === slot
+                  const pinned = playing && playback?.mode === 'pinned'
+                  function stopCard() {
+                    suppressHover.current = slot
+                    stop()
+                  }
+                  return (
+                    <div
+                      key={item.id}
+                      className="reel"
+                      data-focused={focused || undefined}
+                      data-pinned={pinned || undefined}
+                      data-slot={slot}
+                      data-column={column}
+                      onPointerMove={(e) => {
+                        if (
+                          e.pointerType !== 'touch' &&
+                          visible &&
+                          !reduced &&
+                          !(active.current?.mode === 'pinned' && active.current.slot === slot) &&
+                          suppressHover.current !== slot &&
+                          (e.movementX || e.movementY)
+                        ) {
+                          start(slot, 'card')
+                        }
+                      }}
+                      onPointerLeave={() => {
+                        suppressHover.current = null
+                        if (active.current?.slot === slot && active.current.mode === 'card') stop()
+                      }}
+                      aria-hidden={hidden}
+                      style={{ left: ((slot + 0.5) * 100) / (landscape ? 1 : visibleClips) + '%' }}
+                    >
+                      <button
+                        type="button"
+                        className="reel-play"
+                        disabled={hidden}
+                        aria-current={focused || undefined}
+                        aria-label={(pinned ? 'Pause ' : 'Play ') + item.title}
+                        onClick={() => {
+                          if (pinned) return stopCard()
+                          start(slot, 'pinned')
+                        }}
+                      >
+                        <span
+                          className="reel-picture"
+                          style={{ backgroundImage: 'url(' + item.poster + ')' }}
+                        >
+                          {visible && (
+                            <video
+                              ref={(el) => {
+                                players.current[slot] = el
+                              }}
+                              src={item.film}
+                              muted={muted}
+                              onLoadedMetadata={(e) => flush(e.currentTarget)}
+                              onSeeked={(e) => flush(e.currentTarget)}
+                              poster={item.poster}
+                              onEnded={() => {
+                                if (active.current?.slot !== slot) return
+                                display(starts[slot] + item.durationSeconds, slot)
+                                stopCard()
+                              }}
+                              playsInline
+                              preload={hidden ? 'none' : 'metadata'}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="reel-number" aria-hidden="true">
+                            {pad(slot + 1)}
+                          </span>
+                        </span>
+                        {focused && !pinned && (
+                          <span className="play-disc" aria-hidden="true">
+                            <Play fill="currentColor" strokeWidth={1} />
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="reel-sound"
+                        disabled={hidden}
+                        aria-label={muted ? 'Unmute all videos' : 'Mute all videos'}
+                        title={muted ? 'Unmute all videos' : 'Mute all videos'}
+                        onClick={toggleSound}
+                      >
+                        {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+            <button
+              className="reel-arrow previous"
+              aria-label={'Previous ' + noun}
+              disabled={navigationIndex === 0}
+              onClick={() => select(navigationIndex - 1)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              className="reel-arrow next"
+              aria-label={'Next ' + noun}
+              disabled={navigationIndex === reels.length - 1}
+              onClick={() => select(navigationIndex + 1)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
+        {landscape ? (
+          <div className="film-details">
+            <div ref={head} className="film-progress">
+              <input
+                aria-label={'Scrub ' + reels[index].title}
+                type="range"
+                min="0"
+                max={reels[index].durationSeconds}
+                step="any"
+                defaultValue="0"
+                onChange={(e) =>
+                  seek(
+                    starts[index] +
+                      Math.min(
+                        e.currentTarget.valueAsNumber,
+                        reels[index].durationSeconds - 1 / reels[index].fps,
+                      ),
+                  )
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    seek(position.current + (e.key === 'ArrowLeft' ? -1 : 1) / reels[index].fps)
+                  }
+                }}
+              />
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <h4>{reels[index].title}</h4>
+              <p>
+                {reels[index].category} <span>/</span>{' '}
+                {timecode(reels[index].durationSeconds).slice(3, 8)}{' '}
+                {reels[index].demo && (
+                  <>
+                    <span>·</span> Demo
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <Timeline first={first} index={index} head={head} position={position} seek={seek} />
+        )}
+      </div>
+    </section>
+  )
+}

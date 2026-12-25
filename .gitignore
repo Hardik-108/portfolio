@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env*
+
+# Private design handoff and local source media
+/design/
+/samples/
+/sfx/
+/Charcoal-Champagne-preview.html
+/AGENTS.md
+
+# Unused demo exports
+/public/reels/drift*
+/public/reels/haven*
+/public/reels/neon*
+/public/reels/pulse*
