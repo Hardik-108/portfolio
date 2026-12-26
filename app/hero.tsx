@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import cue from './intro.json'
-import { alreadyEntered, prepareIntro } from './intro-sound'
+import { alreadyEntered } from './intro-preload'
+import { prepareIntro } from './intro-sound'
 import { profile } from './profile'
 import Entry from './entry'
 import portrait from './portrait.webp'
@@ -51,15 +52,17 @@ export default function Hero() {
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const hero = root.current!
+      const loadGallery = () => hero.setAttribute('data-gallery-ready', '')
       gsap.set('.stage', { visibility: 'visible' })
       const nav = document.querySelector<HTMLElement>('.site-nav')!
       if (alreadyEntered()) {
+        loadGallery()
         nav.dataset.ready = ''
         return
       }
 
       // SVG accepts a baseline per character, preserving the original spacing and light sweep.
-      const hero = root.current!
       const display = hero.querySelector<SVGTextElement>('#display')!
       const svg = display.ownerSVGElement!
       // The centered stage can be shorter than the hero. Only the hero clips the entrance.
@@ -116,6 +119,7 @@ export default function Hero() {
 
       const intro = gsap.timeline({
         paused: true,
+        onStart: loadGallery,
         defaults: { ease: 'power2.out' },
         onComplete: () => {
           // The navigation fades in via CSS after the final skill lands.

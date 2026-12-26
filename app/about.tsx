@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef } from 'react'
+import { scheduleScene } from './scene-setup'
 import portrait from './portrait.webp'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -80,7 +81,7 @@ function Metric({ value, label }: { value: number; label: string }) {
 
 export default function About() {
   const section = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
+  useLayoutEffect(() => scheduleScene(3, () => {
     gsap.registerPlugin(ScrollTrigger)
     const root = section.current!
     const media = gsap.matchMedia()
@@ -155,7 +156,7 @@ export default function About() {
       root,
     )
     return () => media.revert()
-  }, [])
+  }), [])
 
   return (
     <section id="about" ref={section} aria-labelledby="about-heading">

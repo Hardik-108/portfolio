@@ -156,14 +156,21 @@
 .m-strip button {
   aspect-ratio: 2/3;
   min-height: 44px;
-  background: center / cover;
+  position: relative;
   display: flex;
   align-items: end;
   opacity: .72;
 }
 
-.m-strip button[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 2px var(--gold); }
-.m-strip span { margin: 4px; padding: 2px 4px; font: .7rem monospace; background: #090807bf; }
+.m-strip button[aria-pressed="true"] { opacity: 1; }
+.m-strip button[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--gold);
+  pointer-events: none;
+}
+.m-strip span { position: relative; margin: 4px; padding: 2px 4px; font: .7rem monospace; background: #090807bf; }
 @media (max-height: 500px) and (orientation: landscape) {
   .mobile header h1 { font-size: 4.5rem; }
   .m-player video { width: 100%; }

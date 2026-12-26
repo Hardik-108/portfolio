@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { flushSync } from 'react-dom'
 import { ArrowUp, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
 import { pad, reels } from './projects'
@@ -56,6 +57,28 @@ function Gallery() {
   const item = reels[selected]
   const player = useRef<HTMLVideoElement>(null)
 
+  useEffect(() => {
+    const video = player.current!
+    function pauseOffscreen() {
+      if (video.paused || document.pictureInPictureElement === video ||
+          document.fullscreenElement === video ||
+          (video as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen) return
+      const rect = video.getBoundingClientRect()
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) video.pause()
+    }
+    const observer = new IntersectionObserver(pauseOffscreen)
+    observer.observe(video)
+    video.addEventListener('leavepictureinpicture', pauseOffscreen)
+    video.addEventListener('webkitendfullscreen', pauseOffscreen)
+    document.addEventListener('fullscreenchange', pauseOffscreen)
+    return () => {
+      observer.disconnect()
+      video.removeEventListener('leavepictureinpicture', pauseOffscreen)
+      video.removeEventListener('webkitendfullscreen', pauseOffscreen)
+      document.removeEventListener('fullscreenchange', pauseOffscreen)
+    }
+  }, [])
+
   function play(index: number) {
     const video = player.current!
     // Commit the new source before play() so React can't interrupt the tap.
@@ -78,8 +101,9 @@ function Gallery() {
       <div className="m-strip" role="group" aria-label="Choose a reel">
         {reels.map((clip, index) => (
           <button key={clip.id} type="button" aria-label={'Play ' + clip.title}
-            aria-pressed={selected === index} onClick={() => play(index)}
-            style={{ backgroundImage: 'url(' + clip.poster + ')' }}>
+            aria-pressed={selected === index} onClick={() => play(index)}>
+            <Image src={clip.poster} alt="" fill sizes="(max-width: 820px) 16vw, 124px"
+              quality={95} style={{ objectFit: 'cover' }} />
             <span>{pad(index + 1)}</span>
           </button>
         ))}
@@ -151,7 +175,7 @@ export default function Mobile() {
         <div className="m-scene">About me <span /> ✦</div>
         <div className="m-profile">
           <div className="m-avatar">
-            <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Hardik" />
+            <Image src={portrait} sizes="(max-width: 480px) 36vw, 164px" quality={95} alt="Hardik" />
           </div>
           <h2 id="m-about-heading">Behind<br />the <em>edit.</em></h2>
         </div>

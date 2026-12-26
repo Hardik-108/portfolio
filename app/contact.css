@@ -165,6 +165,11 @@
 #contact footer a:hover {
   color: var(--gold);
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #contact footer a { transition: color 260ms var(--hover-ease); }
+  #contact footer svg { transition: transform 300ms var(--hover-ease); }
+  #contact footer a:hover svg { transform: translateY(-3px); }
+}
 #contact footer svg {
   width: 1em;
   height: 1em;

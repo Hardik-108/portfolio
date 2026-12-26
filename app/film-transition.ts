@@ -14,7 +14,15 @@ export function isTimelineScroll() {
 }
 
 export function jumpToTime(top: number) {
-  // Clear any remaining wheel inertia before applying an explicit timeline seek.
+  // Let Lenis own the jump and emit a single ScrollTrigger update. Resetting
+  // after every native scroll toggles its scrolling classes on each video frame.
+  if (smoothScroll && smoothScroll.targetScroll !== top) {
+    timelineY = top
+    smoothScroll.scrollTo(top, { immediate: true })
+    timelineY = window.scrollY
+    return
+  }
+  // An explicit seek can cancel inertia even when targeting its destination.
   window.scrollTo({ top, behavior: 'instant' })
   timelineY = window.scrollY
   smoothScroll?.reset()

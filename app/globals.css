@@ -2,6 +2,7 @@
 @source "./*.tsx";
 
 html {
+  --hover-ease: cubic-bezier(.22, .8, .24, 1);
   scrollbar-width: none;
 }
 html::-webkit-scrollbar {

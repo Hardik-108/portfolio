@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { scheduleScene } from './scene-setup'
 import { ArrowUp } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -87,7 +88,7 @@ function Timecode() {
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
+  useLayoutEffect(() => scheduleScene(4, () => {
     gsap.registerPlugin(ScrollTrigger)
     const media = gsap.matchMedia()
     media.add(
@@ -151,7 +152,7 @@ export default function Contact() {
       root,
     )
     return () => media.revert()
-  }, [])
+  }), [])
   return (
     <section id="contact" aria-labelledby="contact-title" ref={root}>
       <i className="view-corner" />

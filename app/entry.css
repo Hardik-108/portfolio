@@ -135,7 +135,7 @@
   color: #291908;
   background: linear-gradient(115deg, #ffe8b9, #ebbe7e);
   box-shadow: 0 0 58px #ffb04926;
-  transition: box-shadow .25s, transform .25s;
+  transition: box-shadow 320ms var(--hover-ease), transform 320ms var(--hover-ease);
 }
 .enter[hidden] { display: none; }
 .enter:hover, .enter:focus-visible {

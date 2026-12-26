@@ -37,22 +37,26 @@
   width: 5cqw;
   height: 5cqw;
 }
-.email-row, .contact-row :is(a, button):hover {
-  background: var(--gold);
-  color: #110e09;
+@media (hover: hover) {
+  .contact-row :is(a, button):hover {
+    background-color: var(--gold);
+    color: #110e09;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .contact-row :is(a, button) {
+    transition: background-color 300ms var(--hover-ease), color 300ms var(--hover-ease);
+  }
+  .contact-row svg:last-child {
+    transition: transform 320ms var(--hover-ease);
+  }
+  .contact-row button:hover svg:last-child { transform: scale(1.1); }
+  .contact-row a:hover svg:last-child { transform: translate(12%, -12%); }
 }
 .email-row strong {
   font-size: max(12px, 4.45cqw);
   letter-spacing: -.025em;
 }
-.email-row a { padding-right: 0; }
-.email-row button {
-  flex: none;
-  min-width: 44px;
-  justify-content: center;
-  padding-inline: 3cqw;
-}
-.email-row :is(a, button):hover { background: #ffebb4; }
 .contact-feedback {
   position: absolute;
   inset: calc(100% + 8px) 0 auto;

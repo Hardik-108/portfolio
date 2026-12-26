@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
-import { mail, profile } from './profile'
+import { profile } from './profile'
 import './contact-rows.css'
 
 function DiscordIcon() {
@@ -50,12 +50,10 @@ export default function ContactRows() {
   return (
     <>
       <div className="contact-row email-row">
-        <a href={mail}>
-          <Mail aria-hidden="true" />
-          <span>Email me for work<strong>{profile.email}</strong></span>
-        </a>
         <button type="button" aria-label="Copy email address" title="Copy email address"
           onClick={() => copy('Email', profile.email)}>
+          <Mail aria-hidden="true" />
+          <span>Email me for work<strong>{profile.email}</strong></span>
           {copied === 'Email' ? <Check /> : <Copy />}
         </button>
       </div>

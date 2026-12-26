@@ -22,7 +22,7 @@
   mask-image: none;
   background: radial-gradient(ellipse 69% 67% at 50% 56%, #251b10, #0b0906 65%, #060606);
 }
-#films :is(.play-disc, .reel-number) {
+#films .reel-number {
   opacity: var(--film-controls, 1);
 }
 #films .reel-deck {

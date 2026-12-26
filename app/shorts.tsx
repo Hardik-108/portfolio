@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { scheduleScene } from './scene-setup'
 import { ArrowLeft, ArrowRight, Play, Volume2, VolumeX } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -68,13 +69,13 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
   const parkedPointer = useRef<{ x: number; y: number } | null>(null)
   const scrollRange = useRef<ScrollTrigger | null>(null)
 
-  const syncPreview = useCallback(() => {
+  const syncPreview = useCallback((time: number) => {
     const range = scrollRange.current
     if (!range) return
     const { start, end } = range
     // Leave the entrance and filmstrip handoff under user control.
     if (window.scrollY < Math.round(start) || window.scrollY > Math.round(end)) return
-    const target = Math.round(start + (end - start) * position.current / duration)
+    const target = Math.round(start + (end - start) * time / duration)
     if (target !== window.scrollY) jumpToTime(target)
   }, [duration])
 
@@ -126,6 +127,13 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     [landscape, locate, reels, starts],
   )
 
+  const showPreview = useCallback((slot: number, seconds: number) => {
+    const time = starts[slot] + Math.min(seconds, reels[slot].durationSeconds)
+    // Sync the page before changing the clock text, which invalidates layout.
+    syncPreview(time)
+    display(time, slot)
+  }, [display, syncPreview, starts, reels])
+
   const stop = useCallback(() => {
     if (!active.current) return
     const player = players.current[active.current.slot]
@@ -147,17 +155,13 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       active.current = { slot, mode }
       setPlayback(active.current)
       if (player.ended) player.currentTime = 0
-      display(
-        starts[slot] + Math.min(pending.get(player) ?? player.currentTime, reels[slot].durationSeconds),
-        slot,
-      )
-      syncPreview()
+      showPreview(slot, pending.get(player) ?? player.currentTime)
       const current = active.current
       playHover(player, muted, () => {
         if (active.current === current) setMuted(true)
       })
     },
-    [stop, focusCard, muted, display, starts, setMuted, reels, syncPreview],
+    [stop, focusCard, muted, setMuted, showPreview],
   )
 
   const scrub = useCallback(
@@ -184,16 +188,15 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     const tick = () => {
       if (active.current !== playback) return
       if (!pending.has(video) && !video.seeking) {
-        display(starts[slot] + Math.min(video.currentTime, reels[slot].durationSeconds), slot)
-        syncPreview()
+        showPreview(slot, video.currentTime)
       }
       frame = requestAnimationFrame(tick)
     }
     tick()
     return () => cancelAnimationFrame(frame)
-  }, [playback, display, starts, reels, syncPreview])
+  }, [playback, showPreview])
 
-  useLayoutEffect(() => {
+  useLayoutEffect(() => scheduleScene(2, () => {
     const area = section.current!
     const panel = screen.current!
     const observer = new IntersectionObserver(
@@ -273,7 +276,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       observer.disconnect()
       media.revert()
     }
-  }, [scrub, landscape, duration, setFilms])
+  }), [scrub, landscape, duration, setFilms])
 
   useLayoutEffect(() => {
     if (visible) scrub(position.current)
@@ -407,6 +410,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                       className="reel"
                       data-focused={focused || undefined}
                       data-pinned={pinned || undefined}
+                      data-preview={playing && !pinned || undefined}
                       data-slot={slot}
                       data-column={column}
                       onPointerMove={(e) => {
@@ -459,8 +463,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                               poster={item.poster}
                               onEnded={() => {
                                 if (active.current?.slot !== slot) return
-                                display(starts[slot] + item.durationSeconds, slot)
-                                syncPreview()
+                                showPreview(slot, item.durationSeconds)
                                 stopCard()
                               }}
                               playsInline
@@ -472,11 +475,9 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                             {pad(slot + 1)}
                           </span>
                         </span>
-                        {focused && !pinned && (
-                          <span className="play-disc" aria-hidden="true">
-                            <Play fill="currentColor" strokeWidth={1} />
-                          </span>
-                        )}
+                        <span className="play-disc" aria-hidden="true">
+                          <Play fill="currentColor" strokeWidth={1} />
+                        </span>
                       </button>
                       <button
                         type="button"

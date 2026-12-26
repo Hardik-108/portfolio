@@ -118,7 +118,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav nav a {
-    transition: color 0.25s ease;
+    transition: color 260ms var(--hover-ease);
   }
   .site-nav nav a::after {
     transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -233,7 +233,7 @@
   background-position: center;
   opacity: 0.74;
   z-index: 1;
-  transition: opacity 0.28s ease;
+  transition: opacity 320ms var(--hover-ease);
 }
 .reel[aria-hidden='true'] {
   pointer-events: none;
@@ -252,7 +252,7 @@
     0 0 0 2px #f6d99dcc,
     0 0 2.4cqw #edaf5929;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 280ms var(--hover-ease);
 }
 .reel[data-focused]::after {
   opacity: 1;
@@ -277,18 +277,18 @@
   box-shadow: 0 2px 10px #0003;
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 0.16s ease,
-    background 0.2s,
-    color 0.2s;
+  transform: translateY(5px);
+  transition: opacity 180ms ease, transform 280ms var(--hover-ease), background-color 240ms var(--hover-ease), color 240ms var(--hover-ease);
 }
 .reel:hover .reel-sound,
 .reel-sound:focus-visible {
+  transform: none;
   opacity: 1;
   pointer-events: auto;
 }
 @media (hover: none) {
   .reel[data-pinned] .reel-sound {
+    transform: none;
     opacity: 1;
     pointer-events: auto;
   }
@@ -311,10 +311,22 @@
   inset: 0;
   background-size: cover;
   background-position: center;
-  transition: transform 0.32s cubic-bezier(0.22, 0.75, 0.22, 1);
 }
-.reel:not([data-focused]) .reel-picture {
-  transform: scale(0.98);
+/* Scale the picture and its frame together, leaving the pointer target fixed. */
+#work .reel-picture, #work .reel::after {
+  transition: transform 400ms var(--hover-ease), opacity 280ms var(--hover-ease);
+}
+#work .reel:not([data-focused]) .reel-picture,
+#work .reel:not([data-focused])::after {
+  transform: scale(.975);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .reel video {
+    transition: transform 520ms var(--hover-ease);
+  }
+  .reel[data-preview] video {
+    transform: scale(1.035);
+  }
 }
 .reel-number {
   position: absolute;
@@ -349,11 +361,14 @@
   background: #080808c9;
   border: 1.5px solid var(--gold);
   transition:
-    background 0.22s,
-    color 0.22s,
-    scale 0.22s;
+    background-color 240ms var(--hover-ease),
+    color 240ms var(--hover-ease),
+    scale 300ms var(--hover-ease);
 }
 .play-disc {
+  opacity: 0;
+  scale: .82;
+  transition: opacity 170ms ease, scale 300ms var(--hover-ease), background-color 240ms var(--hover-ease);
   width: clamp(36px, 19%, 74px);
   color: #24180e;
   background: var(--gold);
@@ -363,7 +378,11 @@
     0 0 0 4px #17110a33;
   pointer-events: none;
 }
-.reel-play:is(:hover, :focus-visible) .play-disc {
+.reel[data-focused]:not([data-pinned]) .play-disc {
+  opacity: var(--film-controls, 1);
+  scale: 1;
+}
+.reel[data-focused]:not([data-pinned]) .reel-play:is(:hover, :focus-visible) .play-disc {
   background: #ffe5b0;
   scale: 1.06;
 }
@@ -541,5 +560,13 @@
   .playhead::before {
     width: 44px;
     left: -12px;
+  }
+}
+
+/* Keep gallery geometry available to ScrollTrigger while the entry screen
+   loads. Fetch its hidden artwork once the audio clock starts the intro. */
+@media (prefers-reduced-motion: no-preference) {
+  #top:not([data-gallery-ready]) ~ :is(#work, #films) :is(.frames, .reel-picture, .last-short-preview) {
+    background-image: none !important;
   }
 }

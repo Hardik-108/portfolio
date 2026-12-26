@@ -64,3 +64,10 @@ with wave.open(str(root / 'public/sfx/portfolio.wav'), 'wb') as output:
     output.writeframes(bytes(2 * round(rate * cue['audioLead'])))
     output.writeframes(array('h', (round(x * 32767) for x in mix)).tobytes())
 print(f'{len(mix)/rate:.2f}s, peak {peak:.3f}')
+
+# Serve the exact same PCM samples in a smaller lossless stream.
+subprocess.run([
+    'ffmpeg', '-y', '-v', 'error', '-i', str(root / 'public/sfx/portfolio.wav'),
+    '-c:a', 'flac', '-compression_level', '12', '-map_metadata', '-1',
+    str(root / 'public/sfx/portfolio.flac')
+], check=True)

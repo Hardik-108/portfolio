@@ -3,8 +3,12 @@
 import dynamic from 'next/dynamic'
 import { useSyncExternalStore } from 'react'
 import Mobile from './mobile'
+import { preloadIntro } from './intro-preload'
 
-const Desktop = dynamic(() => import('./desktop'))
+const Desktop = dynamic(() => {
+  preloadIntro()
+  return import('./desktop')
+})
 // Keep the existing mouse layout. Touch devices need enough room for the
 // hero's 1.63cqw copy and the timeline below four reels. Mirror in mobile.css.
 const desktopQuery = [
