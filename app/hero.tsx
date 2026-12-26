@@ -1,7 +1,8 @@
 'use client'
 
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
+import { ArrowDown } from 'lucide-react'
 import cue from './intro.json'
 import { alreadyEntered } from './intro-preload'
 import { prepareIntro } from './intro-sound'
@@ -21,6 +22,14 @@ function Portrait() {
 
 const title = 'PORTFOLIO'
 const baseline = 588
+
+// Scatter glints along the pill edge, leaving the arrow clear.
+const glints = [
+  [5, 25, -20, -14], [89, 12, 14, -21], [32, 100, -5, 15],
+  [99, 62, 23, 7], [29, 0, -8, -22], [3, 70, -19, 9],
+  [77, 98, 10, 14], [61, 0, 5, -19], [100, 36, 19, -10],
+  [14, 88, -14, 12], [0, 48, -24, -4], [74, 0, 12, -19],
+]
 
 function Wordmark() {
   return (
@@ -217,6 +226,28 @@ export default function Hero() {
           ))}
         </ul>
       </div>
+      <a
+        className="hero-scroll"
+        href="#work"
+        aria-label="Scroll to short-form videos"
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          event.preventDefault()
+          document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })
+        }}
+      >
+        <span className="scroll-glitter" aria-hidden="true">
+          {glints.map(([x, y, dx, dy], i) => (
+            <i key={i} style={{
+              left: x + '%', top: y + '%',
+              '--drift': `translate(${dx}px, ${dy}px)`,
+              animationDelay: (i % 9) * 0.23 + 's',
+            } as CSSProperties} />
+          ))}
+        </span>
+        <ArrowDown size={17} strokeWidth={1.7} aria-hidden="true" />
+      </a>
     </section>
   )
 }

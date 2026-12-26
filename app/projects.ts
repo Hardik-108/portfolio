@@ -30,11 +30,11 @@ function reel(id: string, title: string, category: string, durationSeconds: numb
 
 // Keep the numbered source order from samples/Short Form.
 export const reels: Reel[] = [
-  reel('in-the-mirror', 'In the Mirror', 'Talking Head', 62.3, 30, mirrorWave),
-  reel('ugc-content', 'UGC Content', 'Talking Head', 1106 / 24, 24, ugcWave),
-  reel('before-market', 'Before Hitting the Market', 'Real Estate', 577 / 30, 30, marketWave),
-  reel('south-portland', 'South Portland', 'Real Estate', 24.6, 30, southPortlandWave),
-  reel('valorant', 'Valorant', 'Gaming', 842 / 60, 60, valorantWave),
+  reel('in-the-mirror', 'In the Mirror', 'Talking head reel', 62.3, 30, mirrorWave),
+  reel('ugc-content', 'UGC Content', 'Talking head reel', 1106 / 24, 24, ugcWave),
+  reel('before-market', 'Before Hitting the Market', 'Real estate reel', 577 / 30, 30, marketWave),
+  reel('south-portland', 'South Portland', 'Real estate reel', 24.6, 30, southPortlandWave),
+  reel('valorant', 'Valorant', 'Beat sync gaming video', 842 / 60, 60, valorantWave),
 ]
 
 export const pad = (n: number) => String(n).padStart(2, '0')

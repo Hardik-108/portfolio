@@ -171,3 +171,43 @@ html[data-intro-locked] :is(#work, #films, #about, #contact) {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+.hero-scroll {
+  position: absolute;
+  /* Keep the control above the gradient extending up from the work section. */
+  z-index: 2;
+  bottom: max(20px, 4svh);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--gold);
+}
+.hero-scroll:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  color: #ffca73;
+}
+.hero-scroll:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-scroll { visibility: hidden; }
+  html:not([data-intro-locked]) .hero[data-gallery-ready] .hero-scroll {
+    visibility: visible;
+    animation: scroll-enter .55s var(--hover-ease) both;
+    transition: border-color .22s, color .22s;
+  }
+  .hero-scroll svg { animation: scroll-arrow 2s ease-in-out infinite; }
+}
+@keyframes scroll-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scroll-arrow {
+  0%, 55%, 100% { transform: translateY(-2px); }
+  28% { transform: translateY(3px); }
+}

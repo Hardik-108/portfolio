@@ -118,10 +118,33 @@ export function filmTransition(
   return paceHandoff(transition.scrollTrigger!, shorts.parentElement!)
 }
 
+function createShortsBoost() {
+  const recent: { time: number; delta: number }[] = []
+  return (delta: number, time: number, y: number, target: number, start: number, end: number) => {
+    if (y < start || y > end || target < start || target > end) {
+      recent.length = 0
+      return delta
+    }
+    // Measure raw gesture travel, excluding Lenis inertia and any previous boost.
+    while (recent.length && time - recent[0].time >= 65) recent.shift()
+    if (recent.length && recent[0].delta * delta < 0) recent.length = 0
+    recent.push({ time, delta })
+    const distance = Math.abs(recent.reduce((sum, sample) => sum + sample.delta, 0))
+    if (distance <= 240 || recent.length < 2) return delta
+
+    const factor = 1 + Math.min(4, (distance - 240) / 80)
+    // Only the original input can cross into another section.
+    const room = delta > 0 ? end - target : target - start
+    if (room <= Math.abs(delta)) return delta
+    return Math.sign(delta) * Math.min(room, Math.abs(delta) * factor)
+  }
+}
+
 // Wheel deltas are only a prediction. Track actual scroll travel too, since a
 // trackpad fling can keep moving the page after wheel events stop being cancelable.
 function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
-  const crossingMs = 1500
+  // Only the Shorts ↔ Films transition uses this timing, in either direction.
+  const crossingMs = 1000
   let frame = 0
   let previous = 0
   let position = window.scrollY
@@ -190,13 +213,18 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   }
 
   // One wheel owner. Only the paced filmstrip interval bypasses Lenis smoothing.
+  const boostShorts = createShortsBoost()
   const lenis = new Lenis({
     lerp: 0.12,
     autoRaf: false,
-    virtualScroll({ event, deltaY }) {
+    virtualScroll(input) {
+      const { event, deltaY } = input
       if (event.defaultPrevented || document.documentElement.hasAttribute('data-intro-locked')) return false
       if (event instanceof WheelEvent && !event.ctrlKey && !event.shiftKey && event.cancelable && deltaY) {
-        const pending = lenis.isScrolling === 'smooth' ? lenis.targetScroll - window.scrollY : 0
+        const y = window.scrollY
+        const pending = lenis.isScrolling === 'smooth' ? lenis.targetScroll - y : 0
+        const start = Math.round(y + work.getBoundingClientRect().top)
+        input.deltaY = boostShorts(deltaY, event.timeStamp, y, y + pending, start, Math.round(range.start))
         if (Math.sign(deltaY + pending) === Math.sign(deltaY)) {
           travel(window.scrollY, deltaY + pending, event)
         }

@@ -242,26 +242,24 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
             ease: 'sine.out',
             scrollTrigger: { trigger: area, start: 'top 95%', end: 'top 10%', scrub: true },
           })
-          // Wait until the card centers approach the viewport before opening the masks.
+          // Play through the bounce even when the user stops scrolling mid-entrance.
           const cards = Array.from(panel.querySelectorAll<HTMLElement>('.reel')).slice(0, visibleClips)
-          gsap
-            .timeline({
-              scrollTrigger: { trigger: area, start: 'top 58%', end: 'top top', scrub: 0.55 },
-            })
+          const reveal = gsap.timeline({
+            scrollTrigger: {
+              trigger: area,
+              start: 'top 55%',
+              toggleActions: 'play none none reverse',
+            },
+          })
+          reveal
+            .fromTo(cards, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.32, ease: 'sine.out' }, 0)
             .fromTo(
               cards,
-              { clipPath: 'inset(50% 5%)', '--reveal-scale': 1.14 },
-              {
-                clipPath: 'inset(0% 0%)',
-                '--reveal-scale': 1,
-                duration: 0.745,
-                stagger: 0.085,
-                ease: 'sine.inOut',
-                clearProps: 'clipPath,--reveal-scale',
-              },
+              { '--lift': '12%', '--pop': 0.88 },
+              { '--lift': '0%', '--pop': 1, duration: 0.85, ease: 'back.out(1.55)' },
               0,
             )
-            .from(panel.querySelectorAll('.reel-arrow'), { opacity: 0, duration: 0.18 }, 0.82)
+            .from(panel.querySelectorAll('.reel-arrow'), { opacity: 0, duration: 0.28 }, 0.38)
           gsap.from('.edit-timeline', {
             yPercent: 48,
             opacity: 0,
@@ -457,7 +455,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                         className="reel-play"
                         disabled={hidden}
                         aria-current={focused || undefined}
-                        aria-label={(pinned ? 'Pause ' : 'Play ') + item.title}
+                        aria-label={(pinned ? 'Pause ' : 'Play ') + item.title + (landscape ? '' : ', ' + item.category)}
                         onClick={() => {
                           if (pinned) return stopCard()
                           start(slot, 'pinned')
@@ -490,6 +488,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                           <span className="reel-number" aria-hidden="true">
                             {pad(slot + 1)}
                           </span>
+                          {!landscape && <span className="reel-category">{item.category}</span>}
                         </span>
                         {landscape && (
                           <span className="play-disc" aria-hidden="true">
