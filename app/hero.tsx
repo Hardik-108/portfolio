@@ -28,7 +28,7 @@ function Wordmark() {
       <defs>
         <linearGradient id="metal" gradientUnits="userSpaceOnUse" x2="0" y1="93" y2="590">
           <stop stopColor="#ffe1ab" />
-          <stop offset=".24" stopColor="#e7b579" />
+          <stop offset=".24" stopColor="var(--gold)" />
           <stop offset=".62" stopColor="#845e3d" />
           <stop offset="1" stopColor="#30241b" />
         </linearGradient>

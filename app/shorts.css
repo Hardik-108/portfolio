@@ -2,7 +2,6 @@
   position: relative;
   background: #080808;
   color: #fff1d6;
-  --gold: #f6d99d;
 }
 #work::before {
   content: '';
@@ -27,6 +26,9 @@
 }
 .work-screen {
   --slide: 0.56s cubic-bezier(0.32, 0.08, 0.18, 1);
+  --heading-height: clamp(24px, 5.5cqh, 72px);
+  --deck-height: calc(78cqh - max(7cqh, 38px) - var(--heading-height));
+  --card-width: min(22.25cqw, var(--deck-height) * 9 / 16);
   position: sticky;
   top: 0;
   height: 100svh;
@@ -92,7 +94,7 @@
 }
 .site-nav:focus-visible,
 .site-nav a:focus-visible {
-  outline: 2px solid #f6d99d;
+  outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
 .site-nav a {
@@ -112,7 +114,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: #f6d99d;
+  background: var(--gold);
   transform-origin: left;
   transform: scaleX(var(--underline, 0));
 }
@@ -128,7 +130,7 @@
 .site-nav[data-about] a[href="#about"],
 .site-nav[data-contact] a[href="#contact"],
 .site-nav nav a:is(:hover, :focus-visible) {
-  color: #f6d99d;
+  color: var(--gold);
   --underline: 1;
 }
 .site-nav span {
@@ -137,14 +139,17 @@
 .reel-stage {
   position: absolute;
   inset: max(7cqh, 38px) 0 22%;
-  --heading-height: clamp(24px, 5.5cqh, 72px);
+}
+#work .work-screen {
+  --short-gap: 1cqw;
+  --row-inset: calc((100cqw - var(--columns) * (var(--card-width) + var(--short-gap))) / 2);
+}
+#work .scene-heading {
+  inset-inline: calc(var(--row-inset) + var(--short-gap) / 2);
 }
 .scene-heading {
-  /* Align both scene bars with the outer edges of the four shorts. */
-  --deck-height: calc(78cqh - max(7cqh, 38px) - var(--heading-height));
-  --card-width: min(22.25cqw, var(--deck-height) * 9 / 16);
   position: absolute;
-  inset: 0 calc(2.5% + (95% / 4 - var(--card-width)) / 2) auto;
+  inset: 0 calc(2.5% + (95% / var(--columns) - var(--card-width)) / 2) auto;
   height: var(--heading-height);
   display: flex;
   align-items: center;
@@ -166,7 +171,7 @@
   letter-spacing: 0.22em;
 }
 .scene-heading h2 span {
-  color: #f4b447;
+  color: var(--gold);
   letter-spacing: 0.08em;
 }
 .scene-heading h2 span::after {
@@ -201,8 +206,8 @@
   flex: 1;
   height: 1.2em;
   background:
-    linear-gradient(#f6d99d35 0 0) center / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, #f6d99d22 0 1px, transparent 1px 2.5cqw);
+    linear-gradient(color-mix(in srgb, var(--gold) 21%, transparent) 0 0) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--gold) 13%, transparent) 0 1px, transparent 1px 2.5cqw);
 }
 .reel-deck {
   position: absolute;
@@ -210,7 +215,7 @@
 }
 .reel-window {
   position: absolute;
-  inset: 0 2.5%;
+  inset: 0 var(--row-inset);
   overflow-x: clip;
 }
 .reel-rail {
@@ -226,12 +231,11 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  height: min(100%, calc(22.25cqw * 16 / 9));
+  height: calc(var(--card-width) * 16 / 9);
   width: auto;
   aspect-ratio: 9/16;
   background-size: cover;
   background-position: center;
-  opacity: 0.74;
   z-index: 1;
   transition: opacity 320ms var(--hover-ease);
 }
@@ -239,7 +243,6 @@
   pointer-events: none;
 }
 .reel[data-focused] {
-  opacity: 1;
   z-index: 2;
 }
 .reel::after {
@@ -248,9 +251,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow:
-    0 0 0 2px #f6d99dcc,
-    0 0 2.4cqw #edaf5929;
+  box-shadow: inset 0 0 0 2px var(--gold);
   opacity: 0;
   transition: opacity 280ms var(--hover-ease);
 }
@@ -312,19 +313,11 @@
   background-size: cover;
   background-position: center;
 }
-/* Scale the picture and its frame together, leaving the pointer target fixed. */
-#work .reel-picture, #work .reel::after {
-  transition: transform 400ms var(--hover-ease), opacity 280ms var(--hover-ease);
-}
-#work .reel:not([data-focused]) .reel-picture,
-#work .reel:not([data-focused])::after {
-  transform: scale(.975);
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .reel video {
+  #films .reel video {
     transition: transform 520ms var(--hover-ease);
   }
-  .reel[data-preview] video {
+  #films .reel[data-preview] video {
     transform: scale(1.035);
   }
 }
@@ -335,7 +328,7 @@
   padding: 0.4em 0.55em;
   border-radius: 0.35em;
   background: #100e0bc9;
-  color: #f4b447;
+  color: var(--gold);
   font:
     500 clamp(11px, 0.85cqw, 16px)/1 ui-monospace,
     monospace;
@@ -383,7 +376,7 @@
   scale: 1;
 }
 .reel[data-focused]:not([data-pinned]) .reel-play:is(:hover, :focus-visible) .play-disc {
-  background: #ffe5b0;
+  background: color-mix(in srgb, var(--gold) 80%, white);
   scale: 1.06;
 }
 .play-disc svg {
@@ -418,7 +411,7 @@
 
 .edit-timeline {
   position: absolute;
-  inset: 80% 2.5% 1%;
+  inset: 80% var(--row-inset) 1%;
   overflow: clip;
 
   font:
@@ -460,7 +453,7 @@
   min-width: 0;
   white-space: nowrap;
   background:
-    linear-gradient(#d7c59a 0 0) left bottom/1px 42% no-repeat,
+    linear-gradient(var(--gold) 0 0) left bottom/1px 42% no-repeat,
     repeating-linear-gradient(90deg, #857358 0 1px, transparent 1px 20%) left bottom/100% 22% no-repeat;
 }
 .clip-name {
@@ -493,7 +486,7 @@
   width: 100%;
   height: 66%;
   align-self: center;
-  color: #cfac73;
+  color: var(--gold);
 }
 .playhead {
   position: absolute;

@@ -25,10 +25,10 @@ function Orbit() {
           <stop offset="1" stopColor="#211d1b" />
         </radialGradient>
         <linearGradient id="orbit-gold">
-          <stop stopColor="#f6d287" stopOpacity=".18" />
-          <stop offset=".48" stopColor="#ffe7a5" />
-          <stop offset=".8" stopColor="#ffe7a5" />
-          <stop offset="1" stopColor="#f6d287" stopOpacity=".4" />
+          <stop stopColor="var(--gold)" stopOpacity=".18" />
+          <stop offset=".48" stopColor="var(--gold)" />
+          <stop offset=".8" stopColor="var(--gold)" />
+          <stop offset="1" stopColor="var(--gold)" stopOpacity=".4" />
         </linearGradient>
       </defs>
       <circle

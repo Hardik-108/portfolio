@@ -1,6 +1,5 @@
 #about {
   position: relative;
-  --gold: #ffdf92;
   color: #fff5e3;
   background: linear-gradient(#060606, #070606 20%, #060505);
   overflow: clip;
@@ -219,7 +218,7 @@
     margin: -9% 0 -18% -94%;
   }
   .about-why {
-    border-top: 1px solid #ffdf9240;
+    border-top: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
     padding: 9vw 0 16vw;
   }
   .consulting {

@@ -154,14 +154,20 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       focusCard(slot, mode === 'card')
       active.current = { slot, mode }
       setPlayback(active.current)
-      if (player.ended) player.currentTime = 0
+      // Switch from the scrub proxy to the full edit within the click gesture.
+      const item = reels[slot]
+      if (mode === 'pinned' && player.getAttribute('src') !== item.film) {
+        const seconds = player.ended ? 0 : pending.get(player) ?? player.currentTime
+        pending.set(player, seconds)
+        player.src = item.film
+      } else if (player.ended) player.currentTime = 0
       showPreview(slot, pending.get(player) ?? player.currentTime)
       const current = active.current
       playHover(player, muted, () => {
         if (active.current === current) setMuted(true)
       })
     },
-    [stop, focusCard, muted, setMuted, showPreview],
+    [stop, focusCard, muted, setMuted, showPreview, reels],
   )
 
   const scrub = useCallback(
@@ -173,10 +179,19 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       const player = players.current[slot]
       if (!player) return
       player.muted = true
+      // Preserve the film poster through the opening fade until playback or seeking.
+      if (landscape && seconds === 0 && player.currentTime === 0 && !player.seeking) {
+        pending.delete(player)
+        return
+      }
+      const item = reels[slot]
+      if (player.getAttribute('src') !== item.preview) {
+        player.src = item.preview
+      }
       pending.set(player, seconds)
       flush(player)
     },
-    [display, stop, focusCard, locate],
+    [display, stop, focusCard, locate, landscape, reels],
   )
 
   useEffect(() => {
@@ -214,7 +229,6 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         const reduce = !!ctx.conditions?.reduced
         setReduced(reduce)
         if (reduce) return
-        const releaseScroll = landscape ? filmTransition(area, panel, setFilms) : undefined
         if (!landscape) {
           gsap.to(document.querySelector('#top .stage'), {
             opacity: 0,
@@ -254,6 +268,9 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
             ease: 'power1.out',
             scrollTrigger: { trigger: area, start: 'top 27%', end: 'top top', scrub: 0.35 },
           })
+        } else {
+          // The filmstrip animates into view, but only the player controls film time.
+          return filmTransition(area, panel, setFilms)
         }
         const cursor = { time: 0 }
         const tween = gsap.to(cursor, {
@@ -267,7 +284,6 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         scrollRange.current = tween.scrollTrigger!
         return () => {
           scrollRange.current = null
-          releaseScroll?.()
         }
       },
       section,
@@ -296,7 +312,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     (value: number) => {
       const time = Math.max(0, Math.min(duration, value))
       const area = section.current!
-      if (!reduced) {
+      if (!landscape && !reduced) {
         const top = window.scrollY + area.getBoundingClientRect().top
         const distance = area.offsetHeight - screen.current!.offsetHeight
         jumpToTime(top + Math.ceil((time * distance) / duration - 1e-7))
@@ -305,14 +321,14 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       }
       scrub(time)
     },
-    [reduced, scrub, duration],
+    [landscape, reduced, scrub, duration],
   )
 
   useLayoutEffect(() => {
     if (!visible || reduced) return
     function suspendHover() {
       hoverAfter.current = performance.now() + 160
-      if (active.current) stop()
+      if (!landscape || active.current?.mode === 'card') stop()
     }
     function wheel(event: WheelEvent) {
       if (!event.deltaY || event.ctrlKey || event.shiftKey || event.defaultPrevented) return
@@ -330,7 +346,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       window.removeEventListener('wheel', wheel, true)
       window.removeEventListener('scroll', scroll)
     }
-  }, [visible, reduced, stop])
+  }, [visible, reduced, stop, landscape])
 
   const navigationIndex = landscape ? first : index
   const select = useCallback(
@@ -359,7 +375,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       ref={section}
       aria-label={landscape ? 'Long form films' : 'Shorts and reels'}
       aria-roledescription="carousel"
-      style={{ height: 100 + (landscape ? reels.length * 105 : duration * 15) + 'svh' }}
+      style={{ '--columns': visibleClips, height: landscape ? '100svh' : 100 + duration * 15 + 'svh' } as React.CSSProperties}
     >
       <div className="work-screen" ref={screen}>
         <div className="reel-stage">
@@ -456,7 +472,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                               ref={(el) => {
                                 players.current[slot] = el
                               }}
-                              src={item.film}
+                              src={item.preview}
                               muted={muted}
                               onLoadedMetadata={(e) => flush(e.currentTarget)}
                               onSeeked={(e) => flush(e.currentTarget)}
@@ -475,9 +491,11 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                             {pad(slot + 1)}
                           </span>
                         </span>
-                        <span className="play-disc" aria-hidden="true">
-                          <Play fill="currentColor" strokeWidth={1} />
-                        </span>
+                        {landscape && (
+                          <span className="play-disc" aria-hidden="true">
+                            <Play fill="currentColor" strokeWidth={1} />
+                          </span>
+                        )}
                       </button>
                       <button
                         type="button"
@@ -542,15 +560,6 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
             </div>
             <div aria-live="polite" aria-atomic="true">
               <h4>{reels[index].title}</h4>
-              <p>
-                {reels[index].category} <span>/</span>{' '}
-                {timecode(reels[index].durationSeconds).slice(3, 8)}{' '}
-                {reels[index].demo && (
-                  <>
-                    <span>·</span> Demo
-                  </>
-                )}
-              </p>
             </div>
           </div>
         ) : (

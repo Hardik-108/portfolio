@@ -4,7 +4,7 @@
   align-items: stretch;
   text-align: left;
 }
-.contact-row + .contact-row { border-top: 1px solid #f5dfa967; }
+.contact-row + .contact-row { border-top: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
 .contact-row :is(a, button) {
   display: flex;
   align-items: center;

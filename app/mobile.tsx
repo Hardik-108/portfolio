@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { flushSync } from 'react-dom'
 import { ArrowUp, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
-import { pad, reels } from './projects'
+import { films, pad, reels as shorts } from './projects'
 import { profile } from './profile'
 import ContactRows from './contact-rows'
 import portrait from './portrait.webp'
@@ -52,7 +52,8 @@ function MobileNav() {
   )
 }
 
-function Gallery() {
+function Gallery({ landscape = false }) {
+  const reels = landscape ? films : shorts
   const [selected, select] = useState(0)
   const item = reels[selected]
   const player = useRef<HTMLVideoElement>(null)
@@ -89,25 +90,28 @@ function Gallery() {
   }
 
   return (
-    <section id="mobile-work">
-      <div className="m-scene">Scene 01<span />{pad(selected + 1)} / {pad(reels.length)}</div>
-      <h2>Shorts &amp; Reels</h2>
+    <section id={landscape ? 'mobile-films' : 'mobile-work'}>
+      <div className="m-scene">Scene {landscape ? '02' : '01'}<span />{pad(selected + 1)} / {pad(reels.length)}</div>
+      <h2>{landscape ? 'Long Form' : 'Shorts & Reels'}</h2>
       <div className="m-player">
         <video ref={player} src={item.film} poster={item.poster} aria-label={item.title}
+          onPlay={() => document.querySelectorAll<HTMLVideoElement>('.m-player video').forEach(other => {
+            if (other !== player.current) other.pause()
+          })}
           controls playsInline preload="none" />
       </div>
       <h3>{item.title}</h3>
-      <p>{item.category}{item.demo && ' · Demo'}</p>
-      <div className="m-strip" role="group" aria-label="Choose a reel">
+      {!landscape && <p>{item.category}</p>}
+      {reels.length > 1 && <div className="m-strip" role="group" aria-label={landscape ? 'Choose a film' : 'Choose a reel'}>
         {reels.map((clip, index) => (
           <button key={clip.id} type="button" aria-label={'Play ' + clip.title}
             aria-pressed={selected === index} onClick={() => play(index)}>
-            <Image src={clip.poster} alt="" fill sizes="(max-width: 820px) 16vw, 124px"
+            <Image src={clip.poster} alt="" fill sizes="(max-width: 820px) 32vw, 250px"
               quality={95} style={{ objectFit: 'cover' }} />
             <span>{pad(index + 1)}</span>
           </button>
         ))}
-      </div>
+      </div>}
     </section>
   )
 }
@@ -149,7 +153,7 @@ export default function Mobile() {
         <Monitor size={40} strokeWidth={1.2} aria-hidden="true" />
         <h1>Important <em>Notice</em></h1>
         <p>This website wasn’t designed for a mobile interface. For the full experience, use a laptop, desktop PC or a large tablet in landscape.</p>
-        <p className="mt-4">You can still learn about me, watch selected reels and get in touch here.</p>
+        <p className="mt-4">You can still learn about me, watch my edits and get in touch here.</p>
         <button onClick={enter}><Play size={16} fill="currentColor" /> Continue on mobile</button>
       </div>
     </main>
@@ -167,6 +171,7 @@ export default function Mobile() {
         <p>Video Editor <span aria-hidden="true">✦</span> Content Strategist</p>
       </header>
       <Gallery />
+      <Gallery landscape />
       <aside>
         <Monitor size={24} aria-hidden="true" />
         <p>To see my full portfolio, including long-form videos, use a laptop, desktop PC or a large tablet in landscape.</p>

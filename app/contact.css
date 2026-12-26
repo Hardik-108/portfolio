@@ -2,7 +2,6 @@
   right: max(6%, 38px);
 }
 #contact {
-  --gold: #ffe08c;
   position: relative;
   display: grid;
   place-items: center;
@@ -115,7 +114,7 @@
   top: 37.2%;
   left: 57.6%;
   width: 37.2%;
-  border: 1px solid #f5dfa9;
+  border: 1px solid var(--gold);
   border-radius: 0.4cqw;
   padding: 0 0.45cqw 0.45cqw;
 }

@@ -2,6 +2,7 @@
 @source "./*.tsx";
 
 html {
+  --gold: #E8A33C;
   --hover-ease: cubic-bezier(.22, .8, .24, 1);
   scrollbar-width: none;
 }
@@ -66,7 +67,7 @@ body {
 }
 .identity h1, .experience em {
   font: italic 500 7.95cqw/.95 "Bodoni Moda", serif;
-  color: #ffdf97;
+  color: var(--gold);
   letter-spacing: -.052em;
 }
 .identity h1 { transform: skewX(-8deg); }
@@ -81,7 +82,7 @@ body {
 }
 .experience > span {
   padding-left: 1.75cqw;
-  border-left: .17cqw solid;
+  border-left: .17cqw solid var(--gold);
 }
 .details {
   width: 32.3%;
@@ -91,7 +92,7 @@ body {
 .summary {
   padding: 1cqw 1.15cqw 1.46cqw 3.4cqw;
   background: linear-gradient(130deg, #322418f5, #181615f7);
-  border: 1px solid #ffdc992f;
+  border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
   border-radius: 1.4cqw;
   box-shadow: inset 0 0 1.3cqw #ffdeaa0f, 0 .6cqw 1.6cqw #0009;
 
@@ -113,7 +114,7 @@ body {
   inset: 11.5% auto 12% 5.7%;
   width: .34cqw;
   border-radius: 1cqw;
-  background: linear-gradient(#ffe29f, #edac56);
+  background: linear-gradient(#ffe29f, var(--gold));
   box-shadow: 0 0 .8cqw #feb86838;
 }
 .specialties {
@@ -124,6 +125,7 @@ body {
 }
 .specialties li { height: 3.43cqw; }
 .specialties svg {
+  color: var(--gold);
   width: 2.1cqw;
   margin-right: .9cqw;
   filter: drop-shadow(0 0 .6cqw #ffc26635);
@@ -131,7 +133,6 @@ body {
 .specialties li:nth-child(2) svg { color: #c1cfba; }
 .specialties li:nth-child(3) svg { color: #cca7bb; }
 .specialties li:nth-child(4) svg { color: #ffa08d; }
-.specialties li:nth-child(5) svg { color: #f4b44f; }
 .specialties li::after {
   content: "";
   width: .12cqw;
@@ -155,13 +156,13 @@ html[data-intro-locked] {
 html[data-intro-locked] :is(#work, #films, #about, #contact) {
   visibility: hidden;
 }
-.hero button:focus-visible { outline: 2px solid #ffe8b9; outline-offset: 6px; }
+.hero button:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
 
 .shutter-light {
   opacity: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px #ffd693a6, inset 0 0 1.3cqw #edaa5228;
-  background: linear-gradient(110deg, #ffe2a633, transparent 65%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent), inset 0 0 1.3cqw #edaa5228;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--gold) 20%, transparent), transparent 65%);
 }
 
 .years {

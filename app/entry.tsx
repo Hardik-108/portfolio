@@ -1,11 +1,10 @@
 import type { Ref } from 'react'
 import { Headphones, Play } from 'lucide-react'
+import { films, reels } from './projects'
 import './entry.css'
 
-const strips = [
-  ['films/long-way', 'reels/after-hours', 'reels/motion', 'films/stillwater'],
-  ['films/undertow', 'reels/altitude', 'reels/sequence', 'films/night-drive'],
-]
+const posters = [...films, ...reels].map(item => item.poster)
+const strips = [posters, posters.toReversed()]
 
 export default function Entry({ button }: { button: Ref<HTMLButtonElement> }) {
   return (
@@ -15,7 +14,7 @@ export default function Entry({ button }: { button: Ref<HTMLButtonElement> }) {
           <div className="entry-strip" key={side}>
             <div>
               {[...stills, ...stills, ...stills].map((image, i) => (
-                <span key={i} style={{ backgroundImage: `url(/${image}.jpg)` }} />
+                <span key={i} style={{ backgroundImage: `url(${image})` }} />
               ))}
             </div>
           </div>
@@ -32,8 +31,8 @@ export default function Entry({ button }: { button: Ref<HTMLButtonElement> }) {
             <path d="M31 113C-111 235 477 145 509 54Q519 25 433 37" stroke="url(#entry-line)" />
             <defs>
               <linearGradient id="entry-line">
-                <stop stopColor="#ffe19a" stopOpacity=".1" />
-                <stop offset=".5" stopColor="#ffdc8a" />
+                <stop stopColor="var(--gold)" stopOpacity=".1" />
+                <stop offset=".5" stopColor="var(--gold)" />
                 <stop offset="1" stopColor="#ffe9ba" stopOpacity=".5" />
               </linearGradient>
             </defs>

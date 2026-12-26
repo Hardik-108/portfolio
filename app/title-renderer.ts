@@ -64,7 +64,7 @@ export function createTitleRenderer(svg: SVGSVGElement, title: string, bottom: n
       void main() {
         float a = texture2D(atlas, sampleAt).a;
         float t = clamp((point.y - 93.0) / 497.0, 0.0, 1.0);
-        vec3 gold = mix(vec3(255,225,171), vec3(231,181,121), min(t/.24,1.0));
+        vec3 gold = mix(vec3(255,225,171), vec3(232,163,60), min(t/.24,1.0));
         gold = mix(gold, vec3(132,94,61), clamp((t-.24)/.38,0.0,1.0));
         gold = mix(gold, vec3(48,36,27), max((t-.62)/.38,0.0));
         float center = -185.0 + 2250.0 * clamp((time-sweep)/sweepLength,0.0,1.0);

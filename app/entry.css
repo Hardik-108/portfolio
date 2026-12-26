@@ -34,7 +34,7 @@
   display: grid;
   padding-inline: 9%;
   background: #181511;
-  border-inline: 1px solid #c89d5f85;
+  border-inline: 1px solid color-mix(in srgb, var(--gold) 52%, transparent);
   animation: entry-roll 46s linear infinite;
 }
 .entry-strip + .entry-strip > div { animation-direction: reverse; }
@@ -63,10 +63,10 @@
   display: flex;
   justify-content: space-between;
   padding: 1.7% 2%;
-  color: #f9dca5;
+  color: var(--gold);
   font: 500 clamp(10px, .9vw, 16px)/1.2 monospace;
   letter-spacing: .14em;
-  --line: linear-gradient(#d7b574ab 0 0);
+  --line: linear-gradient(color-mix(in srgb, var(--gold) 67%, transparent) 0 0);
   background:
     var(--line) top left, var(--line) top right, var(--line) bottom left, var(--line) bottom right,
     var(--line) top left, var(--line) top right, var(--line) bottom left, var(--line) bottom right;
@@ -96,7 +96,7 @@
   font: italic 500 26cqw/1.48 'Bodoni Moda', serif;
   letter-spacing: -.065em;
   padding-right: .065em;
-  color: #ffdf9e;
+  color: var(--gold);
   text-shadow: 0 4px 50px #ffb45830;
 }
 .entry-name svg { position: absolute; inset: 0; width: 100%; }
@@ -120,7 +120,7 @@
   text-transform: uppercase;
   color: #fff0d7;
 }
-.entry-title p span { color: #e7b46c; }
+.entry-title p span { color: var(--gold); }
 .enter {
   position: relative;
   cursor: pointer;
@@ -133,7 +133,7 @@
   font-weight: 600;
   border-radius: 100px;
   color: #291908;
-  background: linear-gradient(115deg, #ffe8b9, #ebbe7e);
+  background: var(--gold);
   box-shadow: 0 0 58px #ffb04926;
   transition: box-shadow 320ms var(--hover-ease), transform 320ms var(--hover-ease);
 }

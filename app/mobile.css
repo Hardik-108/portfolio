@@ -4,9 +4,8 @@
   .mobile { display: none !important; }
 }
 .mobile {
-  --gold: #ffdf9e;
   --edge: clamp(16px, 5vw, 40px);
-  --line: #ffdc9638;
+  --line: color-mix(in srgb, var(--gold) 22%, transparent);
   max-width: 820px;
   margin-inline: auto;
   color: #fff4dd;
@@ -126,7 +125,7 @@
   max-width: none;
   left: -22%;
   top: 3%;
-  color: #ebc67e;
+  color: var(--gold);
 }
 .mobile header p:first-child { font: 400 clamp(1.5rem, 6vw, 2.5rem)/1 Caveat, cursive; }
 .mobile header p:last-child {
@@ -144,6 +143,7 @@
 .mobile section h3 { font-weight: 650; font-size: 1.2rem; margin-top: 16px; }
 .m-player { display: grid; justify-items: center; background: #030303; }
 .m-player video { scroll-margin-top: 58px; max-height: 72svh; object-fit: contain; aspect-ratio: 9/16; width: min(100%, max(250px, 36svh)); }
+#mobile-films video { aspect-ratio: 1920/824; width: 100%; }
 .m-strip {
   margin-top: 16px;
   display: grid;
@@ -159,10 +159,9 @@
   position: relative;
   display: flex;
   align-items: end;
-  opacity: .72;
 }
 
-.m-strip button[aria-pressed="true"] { opacity: 1; }
+#mobile-films .m-strip button[aria-pressed="false"] { opacity: .72; }
 .m-strip button[aria-pressed="true"]::after {
   content: '';
   position: absolute;
@@ -199,7 +198,7 @@
 .m-avatar {
   flex: 0 0 clamp(78px, 23vw, 110px);
   aspect-ratio: 1;
-  border: 1px solid #e8c17c;
+  border: 1px solid var(--gold);
   background: radial-gradient(#926232, #211408);
   border-radius: 50%;
   overflow: hidden;
