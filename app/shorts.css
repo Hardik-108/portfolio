@@ -255,6 +255,11 @@
   opacity: 0;
   transition: opacity 280ms var(--hover-ease);
 }
+/* Use one ring even when Escape restores keyboard focus under the pointer. */
+:is(#work, #films) .reel-play:focus-visible {
+  outline: none;
+}
+:is(#work, #films) .reel:has(.reel-play:focus-visible)::after,
 #films .reel[data-focused]::after {
   opacity: 1;
 }
@@ -314,13 +319,6 @@
   opacity: 1;
   pointer-events: auto;
 }
-@media (hover: none) {
-  .reel[data-pinned] .reel-sound {
-    transform: none;
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
 .reel-sound svg {
   width: 54%;
   height: 54%;
@@ -364,12 +362,15 @@
   letter-spacing: 0.04em;
   pointer-events: none;
 }
+/* An untouched card returns to its poster, not the video's first frame. */
+#work .reel:not([data-preview]) video:not([data-scrubbed]) {
+  visibility: hidden;
+}
 .reel video {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.play-disc,
 .reel-arrow {
   display: grid;
   place-items: center;
@@ -385,32 +386,6 @@
     background-color 240ms var(--hover-ease),
     color 240ms var(--hover-ease),
     scale 300ms var(--hover-ease);
-}
-.play-disc {
-  opacity: 0;
-  scale: .82;
-  transition: opacity 170ms ease, scale 300ms var(--hover-ease), background-color 240ms var(--hover-ease);
-  width: clamp(36px, 19%, 74px);
-  color: #24180e;
-  background: var(--gold);
-  border: 1px solid #fff0cc;
-  box-shadow:
-    0 4px 16px #07040155,
-    0 0 0 4px #17110a33;
-  pointer-events: none;
-}
-.reel[data-focused]:not([data-pinned]) .play-disc {
-  opacity: var(--film-controls, 1);
-  scale: 1;
-}
-.reel[data-focused]:not([data-pinned]) .reel-play:is(:hover, :focus-visible) .play-disc {
-  background: color-mix(in srgb, var(--gold) 80%, white);
-  scale: 1.06;
-}
-.play-disc svg {
-  width: 44%;
-  height: 44%;
-  margin-left: 6%;
 }
 .reel-arrow {
   width: clamp(24px, 2.78cqw, 56px);

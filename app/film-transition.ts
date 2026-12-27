@@ -7,15 +7,17 @@ let smoothScroll: Lenis | undefined
 
 let timelineY: number | undefined
 
-// A preview moves the document inside the sticky gallery. Its own scroll
-// events must not pause playback, hide navigation or trigger the handoff.
+export function stopGalleryScroll() {
+  smoothScroll?.reset()
+}
+
+// Explicit timeline seeks move the document without triggering a second scrub.
 export function isTimelineScroll() {
   return timelineY === window.scrollY
 }
 
 export function jumpToTime(top: number) {
-  // Let Lenis own the jump and emit a single ScrollTrigger update. Resetting
-  // after every native scroll toggles its scrolling classes on each video frame.
+  // Let Lenis own the jump and emit a single ScrollTrigger update.
   if (smoothScroll && smoothScroll.targetScroll !== top) {
     timelineY = top
     smoothScroll.scrollTo(top, { immediate: true })
@@ -132,7 +134,9 @@ function createShortsBoost() {
     const distance = Math.abs(recent.reduce((sum, sample) => sum + sample.delta, 0))
     if (distance <= 240 || recent.length < 2) return delta
 
-    const factor = 1 + Math.min(4, (distance - 240) / 80)
+    // Ease into the boost and keep peak timeline speed steady on the shorter track.
+    const ramp = Math.min(1, (distance - 240) / 320)
+    const factor = 1 + 3 * ramp * ramp * (3 - 2 * ramp)
     // Only the original input can cross into another section.
     const room = delta > 0 ? end - target : target - start
     if (room <= Math.abs(delta)) return delta
@@ -214,19 +218,31 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
 
   // One wheel owner. Only the paced filmstrip interval bypasses Lenis smoothing.
   const boostShorts = createShortsBoost()
+  const verticalLerp = 0.09
+  const timelineLerp = 0.12
+  let workStart = 0
+  function measureWork() {
+    workStart = Math.round(window.scrollY + work.getBoundingClientRect().top)
+  }
+  measureWork()
+  ScrollTrigger.addEventListener('refresh', measureWork)
   const lenis = new Lenis({
-    lerp: 0.12,
+    lerp: verticalLerp,
     autoRaf: false,
     virtualScroll(input) {
       const { event, deltaY } = input
+      if (event.target instanceof Element && event.target.closest('.reel-viewer')) return false
       if (event.defaultPrevented || document.documentElement.hasAttribute('data-intro-locked')) return false
       if (event instanceof WheelEvent && !event.ctrlKey && !event.shiftKey && event.cancelable && deltaY) {
         const y = window.scrollY
         const pending = lenis.isScrolling === 'smooth' ? lenis.targetScroll - y : 0
-        const start = Math.round(y + work.getBoundingClientRect().top)
-        input.deltaY = boostShorts(deltaY, event.timeStamp, y, y + pending, start, Math.round(range.start))
-        if (Math.sign(deltaY + pending) === Math.sign(deltaY)) {
-          travel(window.scrollY, deltaY + pending, event)
+        const start = Math.round(range.start)
+        const end = Math.round(range.end)
+        lenis.options.lerp = y >= workStart && y < start ? timelineLerp : verticalLerp
+        input.deltaY = boostShorts(deltaY, event.timeStamp, y, y + pending, workStart, start)
+        // Let Lenis glide to the boundary. The scroll listener catches actual crossings.
+        if (y >= start && y <= end && Math.sign(deltaY + pending) === Math.sign(deltaY)) {
+          travel(y, deltaY + pending, event)
         }
         return !event.defaultPrevented
       }
@@ -251,6 +267,7 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
     if (isTimelineScroll()) return
     timelineY = undefined
     if (from === lastY) return
+    if (Math.max(from, lastY) < range.start || Math.min(from, lastY) > range.end) return
     // Explicit navigation must bypass the gallery's scroll pacing.
     const destination = document.getElementById(location.hash.slice(1))
     if (
@@ -268,6 +285,7 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   window.addEventListener('resize', reset)
   return () => {
     reset()
+    ScrollTrigger.removeEventListener('refresh', measureWork)
     gsap.ticker.remove(tick)
     timelineY = undefined
     smoothScroll = undefined

@@ -8,12 +8,12 @@
   will-change: transform;
 }
 
-html[data-cursor], html[data-cursor] body, html[data-cursor] main *,
-html[data-cursor] .playhead::before, html[data-cursor] .playhead::after {
-  cursor: none !important;
-}
-html[data-cursor] .portfolio-cursor {
-  display: block;
+/* Native dialogs sit above the custom cursor, so leave the system pointer visible. */
+html[data-cursor]:not(:has(.reel-viewer[open])) {
+  &, & body, & main *, & .playhead::before, & .playhead::after {
+    cursor: none !important;
+  }
+  & .portfolio-cursor { display: block; }
 }
 
 .portfolio-cursor svg {

@@ -143,7 +143,13 @@
 .mobile section h3 { font-weight: 650; font-size: 1.2rem; margin-top: 16px; }
 .m-player { display: grid; justify-items: center; background: #030303; }
 .m-player video { scroll-margin-top: 58px; max-height: 72svh; object-fit: contain; aspect-ratio: 9/16; width: min(100%, max(250px, 36svh)); }
-#mobile-films video { aspect-ratio: 1920/824; width: 100%; }
+.m-film-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1920/824;
+  width: 100%;
+}
 .m-strip {
   margin-top: 16px;
   display: grid;

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { flushSync } from 'react-dom'
 import { ArrowUp, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
 import { films, pad, reels as shorts } from './projects'
+import { useReelPlayer } from './reel-player'
 import { profile } from './profile'
 import ContactRows from './contact-rows'
 import portrait from './portrait.webp'
@@ -53,14 +53,16 @@ function MobileNav() {
 }
 
 function Gallery({ landscape = false }) {
+  const viewer = useReelPlayer(landscape)
   const reels = landscape ? films : shorts
   const [selected, select] = useState(0)
   const item = reels[selected]
   const player = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
-    const video = player.current!
-    function pauseOffscreen() {
+    const video = player.current
+    if (!video) return
+    const pauseOffscreen = () => {
       if (video.paused || document.pictureInPictureElement === video ||
           document.fullscreenElement === video ||
           (video as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen) return
@@ -80,32 +82,32 @@ function Gallery({ landscape = false }) {
     }
   }, [])
 
-  function play(index: number) {
-    const video = player.current!
-    // Commit the new source before play() so React can't interrupt the tap.
-    if (index !== selected) flushSync(() => select(index))
-    video.scrollIntoView({ block: 'nearest' })
-    // Play directly in the tap handler to preserve the browser's user gesture.
-    video.play().catch(() => { /* Native controls remain available for retry. */ })
-  }
-
   return (
     <section id={landscape ? 'mobile-films' : 'mobile-work'}>
+      {viewer.player}
       <div className="m-scene">Scene {landscape ? '02' : '01'}<span />{pad(selected + 1)} / {pad(reels.length)}</div>
       <h2>{landscape ? 'Long Form' : 'Shorts & Reels'}</h2>
-      <div className="m-player">
-        <video ref={player} src={item.film} poster={item.poster} aria-label={item.title}
-          onPlay={() => document.querySelectorAll<HTMLVideoElement>('.m-player video').forEach(other => {
-            if (other !== player.current) other.pause()
-          })}
-          controls playsInline preload="none" />
-      </div>
+      {landscape ? (
+        <button type="button" className="m-film-card" aria-label={'Play ' + item.title}
+          aria-haspopup="dialog" onClick={event => viewer.open(item, event.currentTarget)}>
+          <Image src={item.poster} alt="" fill sizes="(max-width: 820px) 94vw, 780px" />
+        </button>
+      ) : (
+        <div className="m-player">
+          <video ref={player} src={item.film} poster={item.poster} aria-label={item.title}
+            controls playsInline preload="none" />
+        </div>
+      )}
       <h3>{item.title}</h3>
       {!landscape && <p>{item.category}</p>}
       {reels.length > 1 && <div className="m-strip" role="group" aria-label={landscape ? 'Choose a film' : 'Choose a reel'}>
         {reels.map((clip, index) => (
           <button key={clip.id} type="button" aria-label={'Play ' + clip.title}
-            aria-pressed={selected === index} onClick={() => play(index)}>
+            aria-pressed={selected === index} aria-haspopup="dialog"
+            onClick={event => {
+              select(index)
+              viewer.open(clip, event.currentTarget)
+            }}>
             <Image src={clip.poster} alt="" fill sizes="(max-width: 820px) 32vw, 250px"
               quality={95} style={{ objectFit: 'cover' }} />
             <span>{pad(index + 1)}</span>

@@ -69,7 +69,8 @@ export default function PortfolioCursor() {
     }
 
     function track(event: PointerEvent) {
-      if (!mouse.matches || event.pointerType !== 'mouse' || !(event.target instanceof Element)) {
+      if (!mouse.matches || event.pointerType !== 'mouse' || !(event.target instanceof Element) ||
+          event.target.closest('.reel-viewer')) {
         if (lastTarget) hide()
         return
       }
