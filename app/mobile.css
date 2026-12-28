@@ -144,10 +144,10 @@
 .m-player { display: grid; justify-items: center; background: #030303; }
 .m-player video { scroll-margin-top: 58px; max-height: 72svh; object-fit: contain; aspect-ratio: 9/16; width: min(100%, max(250px, 36svh)); }
 .m-film-card {
+  touch-action: pan-y pinch-zoom;
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1920/824;
   width: 100%;
 }
 .m-strip {
@@ -167,6 +167,7 @@
   align-items: end;
 }
 
+#mobile-films .m-strip button { aspect-ratio: 16/9; }
 #mobile-films .m-strip button[aria-pressed="false"] { opacity: .72; }
 .m-strip button[aria-pressed="true"]::after {
   content: '';

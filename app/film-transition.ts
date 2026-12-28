@@ -47,6 +47,20 @@ export function filmTransition(
   const crop = () => Math.max(0, (film.offsetHeight - frame.offsetHeight * frameScale) / 2)
   const feed = { duration: 0.36, ease: 'power1.inOut' }
   const open = { duration: 0.28, ease: 'sine.inOut' }
+  // Open the aperture and carry the perforations out along its edges.
+  const aperture = gsap.timeline()
+    .fromTo(
+      film,
+      { clipPath: () => 'inset(' + crop() + 'px 0px)' },
+      { clipPath: 'inset(0px 0px)', ...open },
+      0,
+    )
+    .fromTo(
+      panel.querySelectorAll('.film-perfs'),
+      { y: (i) => (i ? -crop() : crop()) },
+      { y: 0, ...open },
+      0,
+    )
   const transition = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
@@ -97,19 +111,7 @@ export function filmTransition(
     .to(shorts, { autoAlpha: 0, duration: 0.2 }, 0.72)
     .fromTo(panel, { '--film-light': 0 }, { '--film-light': 1, duration: 0.27 }, 0.73)
 
-    // Open the aperture and carry the perforations out along its edges.
-    .fromTo(
-      film,
-      { clipPath: () => 'inset(' + crop() + 'px 0px)' },
-      { clipPath: 'inset(0px 0px)', ...open },
-      0.72,
-    )
-    .fromTo(
-      panel.querySelectorAll('.film-perfs'),
-      { y: (i) => (i ? -crop() : crop()) },
-      { y: 0, ...open },
-      0.72,
-    )
+    .add(aperture, 0.72)
     .fromTo(panel, { '--film-controls': 0 }, { '--film-controls': 1, duration: 0.16 }, 0.84)
     .from(
       panel.querySelectorAll('.scene-heading, .film-details, .reel-arrow'),
@@ -117,7 +119,8 @@ export function filmTransition(
       0.8,
     )
 
-  return paceHandoff(transition.scrollTrigger!, shorts.parentElement!)
+  const rail = film.querySelector<HTMLElement>('.reel-rail')!
+  return paceHandoff(transition.scrollTrigger!, shorts.parentElement!, rail, aperture)
 }
 
 function createShortsBoost() {
@@ -146,7 +149,12 @@ function createShortsBoost() {
 
 // Wheel deltas are only a prediction. Track actual scroll travel too, since a
 // trackpad fling can keep moving the page after wheel events stop being cancelable.
-function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
+function paceHandoff(
+  range: ScrollTrigger,
+  work: HTMLElement,
+  rail: HTMLElement,
+  aperture: gsap.core.Timeline,
+) {
   // Only the Shorts ↔ Films transition uses this timing, in either direction.
   const crossingMs = 1000
   let frame = 0
@@ -156,11 +164,31 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   let lastY = position
   let lastInput = -Infinity
   let exiting = 0
+  // Preview the existing filmstrip closing motion as the user pulls toward Shorts.
+  // Keep the page at the first film until the pull is deliberate.
+  const pull = { distance: 0 }
+  const threshold = 96
+  const firstFilm = rail.querySelector<HTMLElement>('.reel')!
+  function previewPull() {
+    aperture.progress(1 - 0.24 * pull.distance / threshold)
+  }
+  function clearPull() {
+    gsap.killTweensOf(pull)
+    if (!pull.distance) return
+    pull.distance = 0
+    aperture.progress(1)
+  }
+  function changingFilm() {
+    return rail.getAnimations().some(animation =>
+      animation instanceof CSSTransition && animation.transitionProperty === 'transform',
+    )
+  }
 
   function reset() {
     if (frame) cancelAnimationFrame(frame)
     frame = 0
     exiting = 0
+    clearPull()
     lastY = window.scrollY
   }
 
@@ -203,7 +231,7 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
 
     event?.preventDefault()
     lastInput = now
-    // A gesture selects the destination, even if the wheel only moves one pixel.
+    // Once committed, complete the crossing at a consistent speed.
     // Reversing changes the endpoint without restarting the animation.
     target = delta > 0 ? end : start
     if (!frame) {
@@ -233,11 +261,39 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
       const { event, deltaY } = input
       if (event.target instanceof Element && event.target.closest('.reel-viewer')) return false
       if (event.defaultPrevented || document.documentElement.hasAttribute('data-intro-locked')) return false
-      if (event instanceof WheelEvent && !event.ctrlKey && !event.shiftKey && event.cancelable && deltaY) {
+      if (event instanceof WheelEvent && !event.ctrlKey && !event.shiftKey && deltaY) {
         const y = window.scrollY
         const pending = lenis.isScrolling === 'smooth' ? lenis.targetScroll - y : 0
         const start = Math.round(range.start)
         const end = Math.round(range.end)
+        if (deltaY > 0 && pull.distance) clearPull()
+        if (!event.cancelable) return true
+        if (!frame && deltaY < 0 && y >= end && lenis.targetScroll + deltaY <= end) {
+          // Let the film change finish before interpreting input as a section change.
+          // Clamp the destination, not the speed, so the approach still feels natural.
+          if (firstFilm.dataset.column !== '0' || changingFilm()) {
+            input.deltaY = Math.min(0, end - lenis.targetScroll)
+            if (!input.deltaY) event.preventDefault()
+            return !event.defaultPrevented
+          }
+          event.preventDefault()
+          if (y !== end || pending) {
+            lenis.scrollTo(end, { immediate: true })
+            // The queued scroll event belongs to this alignment, not a reversal.
+            lastY = window.scrollY
+          }
+          gsap.killTweensOf(pull)
+          const offset = (1 - aperture.progress()) * aperture.duration() * (end - start)
+          pull.distance += Math.max(0, -deltaY - (y - end))
+          if (pull.distance < threshold) {
+            previewPull()
+            gsap.to(pull, { distance: 0, duration: 0.42, ease: 'power2.inOut', onUpdate: previewPull })
+          } else {
+            pull.distance = 0
+            travel(end - offset, -1, event)
+          }
+          return false
+        }
         lenis.options.lerp = y >= workStart && y < start ? timelineLerp : verticalLerp
         input.deltaY = boostShorts(deltaY, event.timeStamp, y, y + pending, workStart, start)
         // Let Lenis glide to the boundary. The scroll listener catches actual crossings.
@@ -264,9 +320,13 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
   function scroll() {
     const from = lastY
     lastY = window.scrollY
-    if (isTimelineScroll()) return
+    if (isTimelineScroll()) {
+      clearPull()
+      return
+    }
     timelineY = undefined
     if (from === lastY) return
+    if (pull.distance && lastY !== Math.round(range.end)) clearPull()
     if (Math.max(from, lastY) < range.start || Math.min(from, lastY) > range.end) return
     // Explicit navigation must bypass the gallery's scroll pacing.
     const destination = document.getElementById(location.hash.slice(1))
@@ -275,6 +335,13 @@ function paceHandoff(range: ScrollTrigger, work: HTMLElement) {
       (lastY < range.start && from >= range.start && Math.abs(work.getBoundingClientRect().top) < 1)
     ) {
       reset()
+      return
+    }
+    // A native fling can cross the entire film in one frame.
+    const end = Math.round(range.end)
+    if (!frame && lastY < end && (from > end || (from === end && changingFilm()))) {
+      lenis.scrollTo(end, { immediate: true })
+      lastY = window.scrollY
       return
     }
     travel(from, lastY - from)

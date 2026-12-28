@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { ArrowUp, Menu, Monitor, Play, X, Scissors, MessageSquareText } from 'lucide-react'
 import { films, pad, reels as shorts } from './projects'
 import { useReelPlayer } from './reel-player'
+import { useFilmSwipe } from './film-swipe'
 import { profile } from './profile'
 import ContactRows from './contact-rows'
 import portrait from './portrait.webp'
@@ -56,6 +57,7 @@ function Gallery({ landscape = false }) {
   const viewer = useReelPlayer(landscape)
   const reels = landscape ? films : shorts
   const [selected, select] = useState(0)
+  const swipeHandlers = useFilmSwipe(selected, select)
   const item = reels[selected]
   const player = useRef<HTMLVideoElement>(null)
 
@@ -89,6 +91,8 @@ function Gallery({ landscape = false }) {
       <h2>{landscape ? 'Long Form' : 'Shorts & Reels'}</h2>
       {landscape ? (
         <button type="button" className="m-film-card" aria-label={'Play ' + item.title}
+          {...swipeHandlers}
+          style={{ aspectRatio: films[selected].aspectRatio }}
           aria-haspopup="dialog" onClick={event => viewer.open(item, event.currentTarget)}>
           <Image src={item.poster} alt="" fill sizes="(max-width: 820px) 94vw, 780px" />
         </button>

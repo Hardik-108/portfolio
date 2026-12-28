@@ -3,8 +3,7 @@
   color: #fff1d6;
 }
 #films .work-screen {
-  --film-width: min(74cqw, 137cqh);
-  --film-height: calc(var(--film-width) * 824 / 1920);
+  --film-height: calc(min(74cqw, 137cqh) * 824 / 1920);
   --gutter: max(8px, 0.85cqw);
   --perfs: clamp(16px, 4cqh, 52px);
   --mid: 49cqh;
@@ -41,6 +40,7 @@
   justify-content: space-between;
 }
 #films .reel-window {
+  touch-action: pan-y pinch-zoom;
   background: #080705;
 }
 .film-perfs {
@@ -50,14 +50,17 @@
     center / auto 90% repeat-x;
 }
 #films .reel-rail {
-  inset: 0 auto 0 calc(50% - (var(--film-width) + var(--gutter)) / 2);
-  width: calc(var(--film-width) + var(--gutter));
+  inset: 0 auto 0 50%;
+  display: flex;
+  gap: var(--gutter);
   transition-duration: 0.65s;
 }
 #films .reel {
-  width: var(--film-width);
-  height: var(--film-height);
-  aspect-ratio: 1920 / 824;
+  position: relative;
+  top: auto;
+  transform: none;
+  flex: none;
+  height: 100%;
   opacity: 0.68;
 }
 #films .reel[data-focused] {
@@ -103,8 +106,8 @@
   position: absolute;
   top: calc(var(--mid) - var(--film-height) / 2 - var(--perfs) - 85cqh);
   height: var(--perfs);
-  left: calc(50% - var(--film-width) / 2);
-  width: var(--film-width);
+  left: 50%;
+  transform: translateX(-50%);
   pointer-events: auto;
   z-index: 3;
   background: linear-gradient(to right, #ff4636 var(--played, 0%), transparent 0) left top / 100% 1px
@@ -137,14 +140,13 @@
 @container (max-aspect-ratio: 3/2) {
   #films .work-screen .reel-stage,
   #films .film-details {
-    --film-width: min(75cqw, 90cqh);
-    --film-height: calc(var(--film-width) * 824 / 1920);
+    --film-height: calc(min(75cqw, 90cqh) * 824 / 1920);
   }
 }
 .last-short-preview {
   position: absolute;
   top: 0;
-  right: 100%;
+  right: calc(100% + var(--gutter) / 2);
   height: 100%;
   aspect-ratio: 9 / 16;
   background-position: center;

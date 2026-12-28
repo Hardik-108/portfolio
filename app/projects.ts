@@ -50,11 +50,23 @@ export const visibleClips = Math.min(4, reels.length)
 
 export const films = [
   {
+    id: 'twitter-x-intro',
+    title: 'Twitter(X) Intro Video',
+    category: 'Motion graphics',
+    durationSeconds: 3096 / 60,
+    fps: 60,
+    aspectRatio: 16 / 9,
+    poster: '/films/twitter-x-intro.jpg',
+    preview: '/films/twitter-x-intro-preview.mp4',
+    film: '/films/twitter-x-intro.mp4',
+  },
+  {
     id: 'rdj-documentary',
     title: 'RDJ Documentary',
     category: 'Documentary',
     durationSeconds: 112,
     fps: 30,
+    aspectRatio: 1920 / 824,
     poster: '/films/rdj-documentary.jpg',
     preview: '/films/rdj-documentary.mp4',
     film: '/films/rdj-documentary.mp4',

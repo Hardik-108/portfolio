@@ -5,8 +5,9 @@ import { scheduleScene } from './scene-setup'
 import { ArrowLeft, ArrowRight, Volume2, VolumeX } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { shortSequence, filmSequence, visibleClips, timecode, pad } from './projects'
+import { shortSequence, films, filmSequence, visibleClips, timecode, pad } from './projects'
 import { useReelPlayer } from './reel-player'
+import { useFilmSwipe } from './film-swipe'
 import Timeline from './timeline'
 import { playHover } from './preview-audio'
 import { stopGalleryScroll, filmTransition, isTimelineScroll, jumpToTime } from './film-transition'
@@ -14,6 +15,11 @@ import './shorts.css'
 import './films.css'
 
 type Playback = { slot: number; returnTime: number }
+
+// Film frames share a height. Measure each center in multiples of that height.
+const filmCenters = films.map((film, index) =>
+  films.slice(0, index).reduce((center, preceding) => center + preceding.aspectRatio, film.aspectRatio / 2),
+)
 
 // Coalesce scroll events while the decoder is still seeking the previous frame.
 const pending = new WeakMap<HTMLVideoElement, number>()
@@ -252,7 +258,21 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
             scrollTrigger: { trigger: area, start: 'top 27%', end: 'top top', scrub: 0.35 },
           })
         } else {
-          // The filmstrip animates into view, but only the player controls film time.
+          // Pin the screen for one step per film. Scrolling selects a film, never a frame.
+          if (reels.length > 1) {
+            let current = 0
+            ScrollTrigger.create({
+              trigger: area,
+              start: 'top top',
+              end: 'bottom bottom',
+              onUpdate: ({ progress }) => {
+                const next = Math.round(progress * (reels.length - 1))
+                if (next === current) return
+                current = next
+                if (!isTimelineScroll()) scrub(starts[next])
+              },
+            })
+          }
           return filmTransition(area, panel, setFilms)
         }
         const cursor = { time: 0 }
@@ -271,7 +291,7 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       observer.disconnect()
       media.revert()
     }
-  }), [scrub, landscape, duration, setFilms])
+  }), [scrub, landscape, duration, setFilms, reels, starts])
 
   useLayoutEffect(() => {
     if (visible) scrub(position.current)
@@ -291,16 +311,18 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     (value: number) => {
       const time = Math.max(0, Math.min(duration, value))
       const area = section.current!
-      if (!landscape && !reduced) {
+      const slot = locate(time).index
+      if (!reduced && (!landscape || slot !== first)) {
         const top = window.scrollY + area.getBoundingClientRect().top
         const distance = area.offsetHeight - screen.current!.offsetHeight
-        jumpToTime(top + Math.ceil((time * distance) / duration - 1e-7))
+        const progress = landscape ? slot / (reels.length - 1) : time / duration
+        jumpToTime(top + Math.ceil(progress * distance - 1e-7))
         parkedPointer.current = null
         hoverAfter.current = 0
       }
       scrub(time)
     },
-    [landscape, reduced, scrub, duration],
+    [landscape, reduced, scrub, duration, locate, first, reels.length],
   )
 
   useLayoutEffect(() => {
@@ -335,6 +357,31 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
     [seek, starts, reels.length],
   )
 
+  const swipeHandlers = useFilmSwipe(first, select)
+  const gesture = useRef({ last: -Infinity, distance: 0, stepped: false })
+  useLayoutEffect(() => {
+    if (!landscape || !visible || reels.length < 2) return
+    const panel = screen.current!
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || event.metaKey || event.defaultPrevented) return
+      const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX
+      if (!delta || (!event.shiftKey && Math.abs(delta) <= Math.abs(event.deltaY))) return
+      event.preventDefault()
+      const swipe = gesture.current
+      if (event.timeStamp - swipe.last > 160 || swipe.distance * delta < 0) {
+        swipe.distance = 0
+        swipe.stepped = false
+      }
+      swipe.last = event.timeStamp
+      swipe.distance += delta * (event.deltaMode === 0 ? 1 : 32)
+      if (swipe.stepped || Math.abs(swipe.distance) < 24) return
+      swipe.stepped = true
+      select(first + Math.sign(delta))
+    }
+    panel.addEventListener('wheel', wheel, { passive: false })
+    return () => panel.removeEventListener('wheel', wheel)
+  }, [landscape, visible, reels.length, first, select])
+
   useEffect(() => {
     function step(event: KeyboardEvent) {
       if (event.target instanceof Element && event.target.closest('.reel-viewer')) return
@@ -355,7 +402,10 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
       ref={section}
       aria-label={landscape ? 'Long form films' : 'Shorts and reels'}
       aria-roledescription="carousel"
-      style={{ '--columns': visibleClips, height: landscape ? '100svh' : 100 + duration * 12 + 'svh' } as React.CSSProperties}
+      style={{
+        '--columns': visibleClips,
+        height: 100 + (landscape ? (reels.length - 1) * 50 : duration * 12) + 'svh',
+      } as React.CSSProperties}
     >
       {viewer.player}
       <div className="work-screen" ref={screen}>
@@ -377,11 +427,13 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                 <div className="film-perfs" />
               </div>
             )}
-            <div className="reel-window">
+            <div className="reel-window" {...(landscape && swipeHandlers)}>
               <div
                 className="reel-rail"
                 style={{
-                  transform: 'translate3d(' + (-first * 100) / (landscape ? 1 : visibleClips) + '%,0,0)',
+                  transform: landscape
+                    ? `translateX(calc(-${filmCenters[first]} * var(--film-height) - ${first} * var(--gutter)))`
+                    : `translate3d(${(-first * 100) / visibleClips}%,0,0)`,
                 }}
               >
                 {landscape && (
@@ -428,7 +480,9 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
                         if (active.current?.slot === slot) stop()
                       }}
                       aria-hidden={hidden}
-                      style={{ left: ((slot + 0.5) * 100) / (landscape ? 1 : visibleClips) + '%' }}
+                      style={landscape
+                        ? { aspectRatio: films[slot].aspectRatio }
+                        : { left: ((slot + 0.5) * 100) / visibleClips + '%' }}
                     >
                       <button
                         type="button"
@@ -508,7 +562,11 @@ function Gallery({ landscape, inFilms, setFilms, muted, setMuted }: GalleryProps
         </div>
         {landscape ? (
           <div className="film-details">
-            <div ref={head} className="film-progress">
+            <div
+              ref={head}
+              className="film-progress"
+              style={{ width: `calc(var(--film-height) * ${films[first].aspectRatio})` }}
+            >
               <input
                 aria-label={'Scrub ' + reels[index].title}
                 type="range"

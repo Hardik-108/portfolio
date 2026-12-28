@@ -51,8 +51,9 @@ html:has(.reel-viewer[open]) {
   .reel-viewer video:not(:fullscreen) { width: min(94vw, 45dvh); }
 }
 .reel-viewer[data-landscape] video:not(:fullscreen) {
-  width: min(94vw, calc((100dvh - 144px) * 1920 / 824));
-  aspect-ratio: auto 1920 / 824;
+  width: auto;
+  aspect-ratio: auto;
+  max-width: 94vw;
   max-height: calc(100dvh - 144px);
   object-fit: contain;
 }
