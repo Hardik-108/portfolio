@@ -1,6 +1,6 @@
 import southPortlandWave from './south-portland-wave.json'
 import marketWave from './before-market-wave.json'
-import ugcWave from './ugc-content-wave.json'
+import ugcWave from './creator-flow-wave.json'
 import valorantWave from './valorant-wave.json'
 import mirrorWave from './in-the-mirror-wave.json'
 
@@ -31,7 +31,7 @@ function reel(id: string, title: string, category: string, durationSeconds: numb
 // Keep the numbered source order from samples/Short Form.
 export const reels: Reel[] = [
   reel('in-the-mirror', 'In the Mirror', 'Talking head reel', 62.3, 30, mirrorWave),
-  reel('ugc-content', 'UGC Content', 'Talking head reel', 1106 / 24, 24, ugcWave),
+  reel('creator-flow', 'UGC Content', 'Talking head reel', 45.9, 30, ugcWave),
   reel('before-market', 'Before Hitting the Market', 'Real estate reel', 577 / 30, 30, marketWave),
   reel('south-portland', 'South Portland', 'Real estate reel', 24.6, 30, southPortlandWave),
   reel('valorant', 'Valorant', 'Beat sync gaming video', 842 / 60, 60, valorantWave),
